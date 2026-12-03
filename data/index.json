@@ -1,0 +1,260 @@
+[
+ {
+  "id": "propedeutico-unidades-3-4",
+  "nombre": "Propedéutico Unidades 3-4",
+  "grupo": 0,
+  "n": 79
+ },
+ {
+  "id": "electricidad-y-magnetismo",
+  "nombre": "Electricidad y Magnetismo",
+  "grupo": 2,
+  "n": 29
+ },
+ {
+  "id": "epistemologia",
+  "nombre": "Epistemología",
+  "grupo": 2,
+  "n": 61
+ },
+ {
+  "id": "matematicas-discretas",
+  "nombre": "Matemáticas Discretas",
+  "grupo": 2,
+  "n": 41
+ },
+ {
+  "id": "probabilidad-y-estadistica",
+  "nombre": "Probabilidad y Estadística",
+  "grupo": 2,
+  "n": 31
+ },
+ {
+  "id": "programacion-orientada-a-objetos",
+  "nombre": "Programación Orientada a Objetos",
+  "grupo": 2,
+  "n": 13
+ },
+ {
+  "id": "apreciacion-del-arte-y-cultura",
+  "nombre": "Apreciación del Arte y Cultura",
+  "grupo": 3,
+  "n": 130
+ },
+ {
+  "id": "arquitectura-del-computador",
+  "nombre": "Arquitectura del Computador",
+  "grupo": 3,
+  "n": 113
+ },
+ {
+  "id": "ecuaciones-diferenciales",
+  "nombre": "Ecuaciones Diferenciales",
+  "grupo": 3,
+  "n": 116
+ },
+ {
+  "id": "estructura-de-datos",
+  "nombre": "Estructura de Datos",
+  "grupo": 3,
+  "n": 100
+ },
+ {
+  "id": "metodos-y-tecnicas-de-investigacion",
+  "nombre": "Métodos y Técnicas de Investigación",
+  "grupo": 3,
+  "n": 281
+ },
+ {
+  "id": "sistemas-digitales",
+  "nombre": "Sistemas Digitales",
+  "grupo": 3,
+  "n": 99
+ },
+ {
+  "id": "comunicacion-de-datos",
+  "nombre": "Comunicación de Datos",
+  "grupo": 4,
+  "n": 296
+ },
+ {
+  "id": "interaccion-humano-computador",
+  "nombre": "Interacción Humano Computador",
+  "grupo": 4,
+  "n": 256
+ },
+ {
+  "id": "metodos-numericos",
+  "nombre": "Métodos Numéricos",
+  "grupo": 4,
+  "n": 158
+ },
+ {
+  "id": "realidad-nacional-y-geopolitica",
+  "nombre": "Realidad Nacional y Geopolítica",
+  "grupo": 4,
+  "n": 213
+ },
+ {
+  "id": "sistemas-operativos",
+  "nombre": "Sistemas Operativos",
+  "grupo": 4,
+  "n": 196
+ },
+ {
+  "id": "sistemas-de-bases-de-datos",
+  "nombre": "Sistemas de Bases de Datos",
+  "grupo": 4,
+  "n": 439
+ },
+ {
+  "id": "administracion-de-sistemas-operativos",
+  "nombre": "Administración de Sistemas Operativos",
+  "grupo": 5,
+  "n": 69
+ },
+ {
+  "id": "gestion-de-bases-de-datos",
+  "nombre": "Gestión de Bases de Datos",
+  "grupo": 5,
+  "n": 118
+ },
+ {
+  "id": "ingenieria-de-software-i",
+  "nombre": "Ingeniería de Software I",
+  "grupo": 5,
+  "n": 336
+ },
+ {
+  "id": "interfaces-y-multimedias",
+  "nombre": "Interfaces y Multimedias",
+  "grupo": 5,
+  "n": 255
+ },
+ {
+  "id": "redes-de-computadoras",
+  "nombre": "Redes de Computadoras",
+  "grupo": 5,
+  "n": 269
+ },
+ {
+  "id": "tecnologias-para-la-web",
+  "nombre": "Tecnologías para la Web",
+  "grupo": 5,
+  "n": 151
+ },
+ {
+  "id": "desarrollo-de-aplicaciones-web",
+  "nombre": "Desarrollo de Aplicaciones Web",
+  "grupo": 6,
+  "n": 287
+ },
+ {
+  "id": "diseno-de-investigacion",
+  "nombre": "Diseño de Investigación",
+  "grupo": 6,
+  "n": 140
+ },
+ {
+  "id": "ingenieria-de-software-ii",
+  "nombre": "Ingeniería de Software II",
+  "grupo": 6,
+  "n": 392
+ },
+ {
+  "id": "liderazgo",
+  "nombre": "Liderazgo",
+  "grupo": 6,
+  "n": 86
+ },
+ {
+  "id": "mineria-de-datos",
+  "nombre": "Minería de Datos",
+  "grupo": 6,
+  "n": 145
+ },
+ {
+  "id": "tecnologias-de-conmutacion-y-enrutamiento",
+  "nombre": "Tecnologías de Conmutación y Enrutamiento",
+  "grupo": 6,
+  "n": 81
+ },
+ {
+  "id": "administracion-y-organizacion-empresarial",
+  "nombre": "Administración y Organización Empresarial",
+  "grupo": 7,
+  "n": 191
+ },
+ {
+  "id": "escalabilidad-de-redes",
+  "nombre": "Escalabilidad de Redes",
+  "grupo": 7,
+  "n": 156
+ },
+ {
+  "id": "gestion-de-proyectos-informaticos",
+  "nombre": "Gestión de Proyectos Informáticos",
+  "grupo": 7,
+  "n": 407
+ },
+ {
+  "id": "inteligencia-de-negocios",
+  "nombre": "Inteligencia de Negocios",
+  "grupo": 7,
+  "n": 114
+ },
+ {
+  "id": "practicas-de-servicio-comunitario",
+  "nombre": "Prácticas de Servicio Comunitario",
+  "grupo": 7,
+  "n": 146
+ },
+ {
+  "id": "seguridad-informatica",
+  "nombre": "Seguridad Informática",
+  "grupo": 7,
+  "n": 168
+ },
+ {
+  "id": "auditoria-ti",
+  "nombre": "Auditoría TI",
+  "grupo": 8,
+  "n": 84
+ },
+ {
+  "id": "computacion-forense",
+  "nombre": "Computación Forense",
+  "grupo": 8,
+  "n": 85
+ },
+ {
+  "id": "deontologia",
+  "nombre": "Deontología",
+  "grupo": 8,
+  "n": 113
+ },
+ {
+  "id": "emprendimiento-e-innovacion",
+  "nombre": "Emprendimiento e Innovación",
+  "grupo": 8,
+  "n": 145
+ },
+ {
+  "id": "inteligencia-artificial",
+  "nombre": "Inteligencia Artificial",
+  "grupo": 8,
+  "n": 160
+ },
+ {
+  "id": "practicas-laborales-i",
+  "nombre": "Prácticas Laborales I",
+  "grupo": 8,
+  "n": 5
+ },
+ {
+  "id": "ofimatica",
+  "nombre": "Ofimática",
+  "grupo": 9,
+  "n": 90
+ }
+]

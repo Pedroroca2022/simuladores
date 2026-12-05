@@ -8,9 +8,7 @@
 <meta name="theme-color" content="#f6f7fb">
 <meta name="description" content="Simuladores académicos de Pedro Antonio Roca Alvarez — Tecnologías de la Información, UNEMI.">
 <title>Pedro Roca · Simuladores</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<!-- Las fuentes de Google Fonts solo se cargan si la persona acepta "Servicios de terceros" (ver app.js) -->
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,6 +22,11 @@
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z"/><path d="M8.5 9.5h.01M9 15h.01M14 14h.01M12 11.5h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
@@ -182,7 +185,168 @@
       </div>
     </div>
   </section>
+
+  <!-- LEGAL -->
+  <section id="v-legal" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap narrow">
+        <a class="back" href="#inicio"><svg class="ic"><use href="#i-left"/></svg>Malla</a>
+        <nav class="legal-tabs" aria-label="Documentos legales">
+          <a href="#privacidad" data-doc="privacidad"><svg class="ic"><use href="#i-lock"/></svg>Privacidad</a>
+          <a href="#terminos" data-doc="terminos"><svg class="ic"><use href="#i-doc"/></svg>Términos de uso</a>
+          <a href="#cookies" data-doc="cookies"><svg class="ic"><use href="#i-cookie"/></svg>Cookies</a>
+          <a href="#seguridad" data-doc="seguridad"><svg class="ic"><use href="#i-shield"/></svg>Seguridad</a>
+        </nav>
+
+        <article class="legal" data-doc="privacidad">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Política de privacidad</h1>
+          <p class="lead">En resumen: no pedimos cuentas, no recogemos tus datos y no te rastreamos. Lo que guardas se queda en tu dispositivo.</p>
+          <h2>1. Responsable</h2>
+          <p>Este sitio y la app <b>Simuladores TI</b> son mantenidos por Pedro Antonio Roca Alvarez (Guayaquil, Ecuador) como herramienta de estudio gratuita. Para cualquier consulta sobre privacidad, escribe en la sección de reportes del repositorio público: <a href="https://github.com/Pedroroca2022/simuladores/issues" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores/issues</a>.</p>
+          <h2>2. Qué datos tratamos</h2>
+          <ul>
+            <li><b>No hay registro ni inicio de sesión.</b> No pedimos nombre, correo, cédula ni contraseña.</li>
+            <li><b>Progreso y ajustes:</b> tus notas, intentos, semestres plegados y ajustes de accesibilidad se guardan solo en el almacenamiento local de tu navegador o del teléfono, y únicamente si aceptas las cookies funcionales. Nunca se envían a un servidor nuestro.</li>
+            <li><b>Datos técnicos del alojamiento:</b> la versión web está alojada en GitHub Pages. GitHub puede registrar la dirección IP de los visitantes por motivos de seguridad, según su propia declaración de privacidad.</li>
+            <li><b>Tipografías:</b> si aceptas los servicios de terceros, tu navegador descarga las fuentes desde Google Fonts, y Google recibe tu dirección IP para entregarlas.</li>
+          </ul>
+          <h2>3. Para qué</h2>
+          <p>Solo para que el simulador funcione y recuerde tu avance. No hacemos perfiles, no mostramos publicidad, no vendemos ni compartimos datos con nadie.</p>
+          <h2>4. Base legal y tus derechos</h2>
+          <p>Aplicamos la Ley Orgánica de Protección de Datos Personales del Ecuador (Registro Oficial Suplemento 459, 26 de mayo de 2021) y su Reglamento. El almacenamiento funcional y los servicios de terceros se basan en tu consentimiento, que puedes retirar en cualquier momento desde «Preferencias de cookies». Como los datos están en tu dispositivo, tú mismo puedes consultarlos, rectificarlos o eliminarlos: usa «Borrar mi progreso» en la sección Progreso o borra los datos del sitio en tu navegador.</p>
+          <h2>5. Menores de edad</h2>
+          <p>El sitio está pensado para estudiantes universitarios. Como no recoge datos personales, puede usarse sin crear cuentas.</p>
+          <h2>6. Cambios</h2>
+          <p>Si esta política cambia, se actualizará la fecha de vigencia de arriba.</p>
+        </article>
+
+        <article class="legal" data-doc="terminos">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Términos de uso</h1>
+          <p class="lead">Software libre y gratuito para la comunidad estudiantil. Prohibido venderlo o usarlo para cobrar.</p>
+          <h2>1. Qué es este software</h2>
+          <p><b>Simuladores TI</b> es un simulador y banco de preguntas basado en los cuestionarios de las diferentes asignaturas de la carrera de Tecnologías de la Información. Permite practicar con corrección inmediata, rendir simulacros cronometrados y repasar las respuestas.</p>
+          <h2>2. Gratuito, libre y de código abierto</h2>
+          <p>El software es gratuito y se distribuye libremente para la comunidad. Su código fuente es abierto y está publicado en <a href="https://github.com/Pedroroca2022/simuladores" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores</a> bajo la licencia <b>Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</b>. Puedes usarlo, copiarlo, estudiarlo, mejorarlo y compartirlo, siempre que des crédito al autor, no lo uses con fines comerciales y compartas tus cambios bajo la misma licencia.</p>
+          <h2>3. Usos prohibidos</h2>
+          <p>Queda expresamente prohibido, y se rechaza de forma permanente, cualquier uso comercial del software o de su contenido, en particular:</p>
+          <ul>
+            <li>Vender, revender, alquilar o comercializar el software, la app, el banco de preguntas o copias modificadas.</li>
+            <li>Cobrar por dar acceso, por instalarlo o por enviar el APK o las preguntas.</li>
+            <li>Incluir pagos, suscripciones, donaciones obligatorias, publicidad o cualquier forma de cobro dentro del software o de versiones derivadas.</li>
+            <li>Usarlo para ofrecer servicios pagados de deberes, tareas, exámenes, cuestionarios o asesorías, o como parte de cualquier otro negocio.</li>
+            <li>Presentarlo como producto propio o quitar el crédito y esta licencia.</li>
+          </ul>
+          <p>Si encuentras a alguien vendiendo o cobrando por este software, repórtalo en el repositorio.</p>
+          <h2>4. Uso académico responsable</h2>
+          <p>Es una herramienta de estudio para prepararte. No es un sitio oficial de la Universidad Estatal de Milagro (UNEMI) ni está afiliado a ella. Úsalo de acuerdo con el reglamento de tu institución; no está permitido usarlo para cometer fraude académico.</p>
+          <h2>5. Exactitud del contenido</h2>
+          <p>Las preguntas se recopilan de cuestionarios de estudio y algunas se generan o revisan con inteligencia artificial. Pueden contener errores. Verifica con tus materiales oficiales; el uso del simulador no garantiza ninguna calificación.</p>
+          <h2>6. Sin garantía</h2>
+          <p>El software se ofrece «tal cual», sin garantías de ningún tipo. El autor no responde por daños, pérdida de datos o resultados derivados de su uso.</p>
+          <h2>7. Ley aplicable</h2>
+          <p>Estos términos se rigen por las leyes de la República del Ecuador.</p>
+        </article>
+
+        <article class="legal" data-doc="cookies">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Política de cookies</h1>
+          <p class="lead">No usamos cookies de rastreo ni publicidad. Usamos almacenamiento local, que funciona como una cookie, y lo controlas tú.</p>
+          <div class="ck-table" role="table" aria-label="Tipos de almacenamiento">
+            <div role="row" class="ck-row head"><span role="columnheader">Tipo</span><span role="columnheader">Para qué</span><span role="columnheader">Duración</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Necesaria</b><small>pr-sim-consent</small></span><span role="cell">Recordar lo que elegiste en este aviso.</span><span role="cell">Hasta que la borres</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Funcional</b><small>pr-sim-v1, pr-sim-a11y, pr-sim-plegados</small></span><span role="cell">Guardar progreso, notas, ajustes de accesibilidad y semestres plegados.</span><span role="cell">Hasta que la borres (si la rechazas, solo la sesión)</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Terceros</b><small>Google Fonts</small></span><span role="cell">Descargar las tipografías Inter y Atkinson Hyperlegible.</span><span role="cell">Según Google</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Analítica / publicidad</b></span><span role="cell">No se usan.</span><span role="cell">—</span></div>
+          </div>
+          <h2>Cómo cambiar tu elección</h2>
+          <p>Pulsa «Preferencias de cookies» en el pie de página o en el panel de accesibilidad. Si retiras el permiso funcional, tu progreso guardado se borra de este dispositivo y solo se mantiene mientras la pestaña siga abierta.</p>
+          <p><button class="btn primary" type="button" data-ck-open>Abrir preferencias de cookies</button></p>
+        </article>
+
+        <article class="legal" data-doc="seguridad">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Seguridad</h1>
+          <p class="lead">Diseñado para no tener nada que robar: sin cuentas, sin contraseñas y sin base de datos de usuarios.</p>
+          <h2>Medidas aplicadas</h2>
+          <ul>
+            <li><b>Conexión cifrada (HTTPS)</b> en la versión web.</li>
+            <li><b>Política de seguridad de contenido (CSP)</b>: el sitio solo ejecuta su propio código y bloquea scripts externos.</li>
+            <li><b>Sin datos personales en servidores</b>: todo tu avance vive en tu dispositivo.</li>
+            <li><b>Contenido tratado como texto</b>: preguntas y respuestas se muestran como texto plano, lo que evita inyección de código.</li>
+            <li><b>App firmada digitalmente</b>: el APK oficial está firmado por el autor; solo instala el que se publica en el repositorio oficial.</li>
+          </ul>
+          <h2>Recomendaciones</h2>
+          <ul>
+            <li>Nadie te pedirá contraseñas, datos bancarios ni pagos. Si alguien lo hace en nombre de este simulador, es un fraude.</li>
+            <li>No instales copias del APK compartidas por desconocidos ni versiones «premium»: no existen.</li>
+            <li>Mantén tu navegador y tu Android actualizados.</li>
+          </ul>
+          <h2>Reportar una vulnerabilidad</h2>
+          <p>Si encuentras un problema de seguridad, repórtalo de forma responsable en <a href="https://github.com/Pedroroca2022/simuladores/issues" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores/issues</a>, sin publicar detalles que permitan explotarlo antes de que se corrija.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="foot" id="foot">
+  <div class="wrap foot-in">
+    <nav class="foot-nav" aria-label="Información legal">
+      <a href="#privacidad">Privacidad</a>
+      <a href="#terminos">Términos de uso</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#seguridad">Seguridad</a>
+      <button type="button" class="linkbtn" data-ck-open>Preferencias de cookies</button>
+    </nav>
+    <small>Software libre y gratuito · Prohibida su venta · CC BY-NC-SA 4.0 · No es un sitio oficial de la UNEMI</small>
+  </div>
+</footer>
+
+<!-- Aviso de cookies -->
+<section class="ck-bar" id="ckBar" role="region" aria-labelledby="ckBarT" hidden>
+  <span class="ck-ic" aria-hidden="true"><svg class="ic"><use href="#i-cookie"/></svg></span>
+  <div class="ck-txt">
+    <b id="ckBarT">Tu privacidad, tu decisión</b>
+    <p>Usamos almacenamiento local para guardar tu progreso y tus ajustes, y Google Fonts para la tipografía. Sin publicidad ni rastreo. Lee la <a href="#cookies">política de cookies</a> y la de <a href="#privacidad">privacidad</a>.</p>
+  </div>
+  <div class="ck-btns">
+    <button class="btn ghost" type="button" data-ck-open>Configurar</button>
+    <button class="btn ghost" type="button" id="ckNo">Rechazar</button>
+    <button class="btn primary" type="button" id="ckYes">Aceptar todo</button>
+  </div>
+</section>
+
+<dialog class="sheet" id="ckDlg" aria-labelledby="ckDlgT">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="ckDlgT">Preferencias de cookies</h2><button class="icon-btn sm" type="button" id="ckClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p class="note">Elige qué permites. Puedes cambiarlo cuando quieras desde el pie de página.</p>
+    <div class="ck-list">
+      <div class="ck-item">
+        <div><b>Necesarias</b><p>Recuerdan tu elección sobre cookies y hacen funcionar el simulador mientras lo usas. No se pueden desactivar.</p></div>
+        <span class="ck-always">Siempre activas</span>
+      </div>
+      <label class="ck-item">
+        <div><b>Funcionales</b><p>Guardan en este dispositivo tu progreso, tus notas, los semestres plegados y los ajustes de accesibilidad. Si las rechazas, se borran al cerrar la pestaña.</p></div>
+        <span class="tg"><input type="checkbox" id="ckFun" role="switch" aria-label="Cookies funcionales"></span>
+      </label>
+      <label class="ck-item">
+        <div><b>Servicios de terceros</b><p>Cargan las tipografías desde Google Fonts, lo que envía tu dirección IP a Google. Si las rechazas, se usa la fuente de tu dispositivo.</p></div>
+        <span class="tg"><input type="checkbox" id="ckTer" role="switch" aria-label="Servicios de terceros"></span>
+      </label>
+      <div class="ck-item off">
+        <div><b>Analítica y publicidad</b><p>Este sitio no las usa.</p></div>
+        <span class="ck-always">No se usan</span>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="btn ghost" type="button" id="ckDlgNo">Rechazar todo</button>
+      <button class="btn primary" type="button" id="ckSave">Guardar preferencias</button>
+    </div>
+  </div>
+</dialog>
+
 
 <!-- Accesibilidad -->
 <dialog class="sheet" id="a11y" aria-labelledby="a11yT">
@@ -205,6 +369,7 @@
       <label class="tg"><span><svg class="ic"><use href="#i-book"/></svg>Fuente de lectura fácil</span><input type="checkbox" id="legible" role="switch"></label>
       <label class="tg"><span><svg class="ic"><use href="#i-motion"/></svg>Reducir animaciones</span><input type="checkbox" id="quieto" role="switch"></label>
     </div>
+    <button class="btn ghost wide" type="button" data-ck-open><svg class="ic"><use href="#i-cookie"/></svg>Preferencias de cookies</button>
     <button class="btn ghost wide" type="button" id="a11yReset"><svg class="ic"><use href="#i-refresh"/></svg>Restablecer</button>
   </div>
 </dialog>
@@ -222,6 +387,7 @@
   </div>
 </dialog>
 
+<section id="printDoc" class="print-doc" aria-hidden="true"></section>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <div class="warm" id="warm" aria-hidden="true"></div>
 <script src="app.js"></script>

@@ -47,7 +47,40 @@ const sIcon = (id, big) => el('span', { class: 's-ic' + (big ? ' big' : ''), 'ar
 const S_KEY = 'pr-sim-v1';
 const readJ = (st, k, d) => { try { const v = JSON.parse(st.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch { return d; } };
 const writeJ = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch {} };
-const store = { get() { return readJ(localStorage, S_KEY, {}); }, set(v) { writeJ(localStorage, S_KEY, v); } };
+/* ---------- consentimiento de cookies (decide de verdad dónde se guarda todo) ---------- */
+const C_KEY = 'pr-sim-consent', C_VER = 1;
+const FUNC_KEYS = ['pr-sim-v1', 'pr-sim-a11y', 'pr-sim-plegados'];
+let CONSENT = (() => { const c = readJ(localStorage, C_KEY, null); return c && c.v === C_VER ? c : null; })();
+const permiteFun = () => !!CONSENT?.funcional;
+const area = () => permiteFun() ? localStorage : sessionStorage;
+// Mientras no decida, el progreso que ya existía se muestra (copia a la sesión) sin escribir en el dispositivo.
+if (!CONSENT) for (const k of FUNC_KEYS) { try { const v = localStorage.getItem(k); if (v != null && sessionStorage.getItem(k) == null) sessionStorage.setItem(k, v); } catch {} }
+function moverDatos(aLocal) {
+  for (const k of FUNC_KEYS) {
+    try {
+      if (aLocal) { const v = sessionStorage.getItem(k); if (v != null) localStorage.setItem(k, v); }
+      else { const v = localStorage.getItem(k); if (v != null && sessionStorage.getItem(k) == null) sessionStorage.setItem(k, v); localStorage.removeItem(k); }
+    } catch {}
+  }
+}
+function cargarFuentes(si) {
+  const id = 'gfonts';
+  const ya = document.getElementById(id);
+  if (si && !ya) {
+    document.head.append(el('link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }),
+      el('link', { id, rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap' }));
+  } else if (!si && ya) ya.remove();
+}
+function guardarConsent(funcional, terceros) {
+  const antes = permiteFun();
+  CONSENT = { v: C_VER, funcional: !!funcional, terceros: !!terceros, fecha: new Date().toISOString() };
+  writeJ(localStorage, C_KEY, CONSENT);
+  if (CONSENT.funcional && !antes) moverDatos(true);
+  if (!CONSENT.funcional) moverDatos(false);
+  cargarFuentes(CONSENT.terceros);
+  $('#ckBar').hidden = true;
+}
+const store = { get() { return readJ(area(), S_KEY, {}); }, set(v) { writeJ(area(), S_KEY, v); } };
 function mezclar(a, b) {
   const out = { res: { ...(a.res || {}) }, hechos: (a.hechos || 0) + (b.hechos || 0) };
   for (const [id, r] of Object.entries(b.res || {})) {
@@ -71,7 +104,7 @@ function mezclar(a, b) {
 /* ---------- apariencia y accesibilidad ---------- */
 const A_KEY = 'pr-sim-a11y';
 const A_DEF = { tema: 'light', brillo: 100, calido: 0, letra: 100, contraste: false, legible: false, quieto: false };
-let A = { ...A_DEF, ...readJ(localStorage, A_KEY, {}) };
+let A = { ...A_DEF, ...readJ(area(), A_KEY, {}) };
 function aplicarA11y() {
   const r = document.documentElement;
   r.dataset.tema = ['light', 'dark', 'auto'].includes(A.tema) ? A.tema : 'light';
@@ -92,7 +125,7 @@ function pintarA11y() {
   $('#letra').value = A.letra; $('#letraV').textContent = `${A.letra} %`;
   $('#contraste').checked = !!A.contraste; $('#legible').checked = !!A.legible; $('#quieto').checked = !!A.quieto;
 }
-function guardarA11y() { writeJ(localStorage, A_KEY, A); aplicarA11y(); pintarA11y(); }
+function guardarA11y() { writeJ(area(), A_KEY, A); aplicarA11y(); pintarA11y(); }
 document.querySelectorAll('input[name=tema]').forEach(i => i.addEventListener('change', () => { A.tema = i.value; guardarA11y(); }));
 for (const k of ['brillo', 'calido', 'letra']) $('#' + k).addEventListener('input', e => { A[k] = Number(e.target.value); guardarA11y(); });
 for (const k of ['contraste', 'legible', 'quieto']) $('#' + k).addEventListener('change', e => { A[k] = e.target.checked; guardarA11y(); });
@@ -173,7 +206,8 @@ async function loadSubject(id) {
 }
 
 /* ---------- vistas y rutas ---------- */
-const views = { home: $('#v-home'), subject: $('#v-subject'), progress: $('#v-progress'), exam: $('#v-exam') };
+const LEGAL = ['privacidad', 'terminos', 'cookies', 'seguridad'];
+const views = { home: $('#v-home'), subject: $('#v-subject'), progress: $('#v-progress'), exam: $('#v-exam'), legal: $('#v-legal') };
 function show(v) {
   for (const [k, n] of Object.entries(views)) n.hidden = k !== v;
   document.body.classList.toggle('focus', v === 'exam');
@@ -189,12 +223,20 @@ function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('m-')) { openSubject(h.slice(2)); return; }
   if (h === 'progreso') { show('progress'); renderProgress(); window.scrollTo(0, 0); return; }
+  if (LEGAL.includes(h)) {
+    show('legal');
+    for (const a of document.querySelectorAll('.legal')) a.hidden = a.dataset.doc !== h;
+    for (const a of document.querySelectorAll('.legal-tabs a')) a.toggleAttribute('aria-current', a.dataset.doc === h);
+    document.title = `${document.querySelector(`.legal[data-doc="${h}"] h1`).textContent} · Simuladores TI`;
+    window.scrollTo(0, 0); return;
+  }
+  document.title = 'Pedro Roca · Simuladores';
   show('home'); window.scrollTo(0, 0);
 }
 
 /* ---------- malla curricular ---------- */
 let filtro = 'todas';
-const plegados = new Set((() => { const v = readJ(localStorage, 'pr-sim-plegados', []); return Array.isArray(v) ? v.filter(Number.isInteger) : []; })());
+const plegados = new Set((() => { const v = readJ(area(), 'pr-sim-plegados', []); return Array.isArray(v) ? v.filter(Number.isInteger) : []; })());
 function renderChips() {
   const opts = [['todas', 'Todas']];
   if (INDEX.some(reciente)) opts.push(['nuevas', 'Con preguntas nuevas']);
@@ -217,7 +259,7 @@ function renderGrid() {
       APP ? el('button', { class: 'sem-h', type: 'button', 'aria-expanded': String(!cerrado), 'aria-controls': `semb-${g}`, onclick: e => {
         const sec = e.currentTarget.parentElement; const c = sec.classList.toggle('closed');
         e.currentTarget.setAttribute('aria-expanded', String(!c));
-        c ? plegados.add(g) : plegados.delete(g); writeJ(localStorage, 'pr-sim-plegados', [...plegados]);
+        c ? plegados.add(g) : plegados.delete(g); writeJ(area(), 'pr-sim-plegados', [...plegados]);
       } }, [...head, icon('i-down', 'ic chev')]) : el('div', { class: 'sem-h' }, head),
       body
     ]);
@@ -525,8 +567,51 @@ function renderRepaso() {
   };
   inp.addEventListener('input', () => { const k = nrm(inp.value.trim()); list = k ? qs.filter(q => nrm(q.p + ' ' + (q.o || q.izq || []).join(' ')).includes(k)) : qs; shown = 30; paint(); });
   more.addEventListener('click', () => { shown += 30; paint(); });
-  $('#stage').replaceChildren(inp, el('p', { class: 'note', text: `${fmt(qs.length)} preguntas con su respuesta correcta.` }), out, el('div', { class: 'actions' }, more));
+  const btnPrint = el('button', { class: 'btn ghost', type: 'button', title: 'Imprimir o guardar como PDF', onclick: () => imprimir(list, !!inp.value.trim()) }, [icon('i-print'), 'Imprimir']);
+  const bar = el('div', { class: 'rep-bar' }, [inp, btnPrint]);
+  $('#stage').replaceChildren(bar, el('p', { class: 'note', text: `${fmt(qs.length)} preguntas con su respuesta correcta.` }), out, el('div', { class: 'actions' }, more));
   paint();
+}
+
+/* ---------- impresión del repaso (formato profesional) ---------- */
+const LET = i => String.fromCharCode(65 + i);
+function imprimir(lista, filtrado) {
+  const m = CUR.meta, hoy = new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
+  const doc = $('#printDoc');
+  const head = el('header', { class: 'pd-head' }, [
+    el('div', { class: 'pd-brand' }, [el('span', { class: 'pd-mark', text: 'PR' }), el('div', {}, [el('b', { text: 'Simuladores TI' }), el('small', { text: 'Banco de preguntas con respuestas' })])]),
+    el('div', { class: 'pd-meta' }, [el('span', { text: GRUPOS[m.grupo] || '' }), el('span', { text: hoy })])
+  ]);
+  const titulo = el('div', { class: 'pd-title' }, [
+    el('h1', { text: m.nombre }),
+    el('p', { text: `${fmt(lista.length)} preguntas${filtrado ? ' (resultado de búsqueda)' : ''} · Las respuestas correctas van marcadas con ✓` })
+  ]);
+  const ol = el('ol', { class: 'pd-list' });
+  lista.forEach((q, k) => {
+    const li = el('li', { class: 'pd-q' });
+    li.append(el('div', { class: 'pd-qh' }, [el('span', { class: 'pd-n', text: String(k + 1) }), el('p', { class: 'pd-qt', text: q.p })]));
+    if (q.img) li.append(el('img', { class: 'pd-img', src: q.img, alt: '' }));
+    if (q.t === 'r') {
+      const t = el('table', { class: 'pd-rel' }, el('tbody', {}, q.izq.map((x, i) => el('tr', {}, [el('td', { text: x }), el('td', { class: 'pd-arrow', text: '→' }), el('td', { class: 'pd-ok', text: q.der[q.par[i]] })]))));
+      li.append(t);
+      li.append(el('p', { class: 'pd-ans' }, [el('b', { text: 'Respuesta: ' }), 'relación indicada en la tabla.']));
+    } else {
+      const ul = el('ul', { class: 'pd-opts' }, q.o.map((o, j) => el('li', { class: q.c.includes(j) ? 'pd-ok' : '' }, [el('span', { class: 'pd-l', text: q.c.includes(j) ? '✓' : LET(j) }), el('span', { text: o })])));
+      li.append(ul);
+      li.append(el('p', { class: 'pd-ans' }, [el('b', { text: q.c.length > 1 ? 'Respuestas: ' : 'Respuesta: ' }), q.c.map(LET).join(', ')]));
+    }
+    if (q.e) li.append(el('p', { class: 'pd-exp' }, [el('b', { text: 'Explicación: ' }), q.e]));
+    ol.append(li);
+  });
+  const pie = el('footer', { class: 'pd-foot', text: 'Simuladores TI · Software libre y gratuito (CC BY-NC-SA 4.0) · Prohibida su venta · No es material oficial de la UNEMI' });
+  doc.replaceChildren(head, titulo, ol, pie);
+  const prev = document.title;
+  document.title = `Banco de preguntas - ${m.nombre}`;
+  const fin = () => { document.title = prev; };
+  try {
+    if (window.AndroidPrint && typeof window.AndroidPrint.imprimir === 'function') { window.AndroidPrint.imprimir(document.title); setTimeout(fin, 1500); }
+    else { window.addEventListener('afterprint', fin, { once: true }); window.print(); }
+  } catch { fin(); }
 }
 
 /* ---------- progreso ---------- */
@@ -552,6 +637,24 @@ $('#resetProg').addEventListener('click', () => {
   if (!resetArm) { resetArm = true; $('#resetNote').hidden = false; return; }
   store.set({}); resetArm = false; $('#resetNote').hidden = true; renderProgress(); renderGrid();
 });
+
+/* ---------- aviso y panel de cookies ---------- */
+const ckDlg = $('#ckDlg');
+function abrirCookies() {
+  $('#ckFun').checked = CONSENT ? CONSENT.funcional : true;
+  $('#ckTer').checked = CONSENT ? CONSENT.terceros : true;
+  if ($('#a11y').open) $('#a11y').close();
+  if (!ckDlg.open) ckDlg.showModal();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-ck-open]')) { e.preventDefault(); abrirCookies(); } });
+$('#ckYes').addEventListener('click', () => { guardarConsent(true, true); refrescarTodo(); });
+$('#ckNo').addEventListener('click', () => { guardarConsent(false, false); refrescarTodo(); });
+$('#ckDlgNo').addEventListener('click', () => { guardarConsent(false, false); ckDlg.close(); refrescarTodo(); });
+$('#ckSave').addEventListener('click', () => { guardarConsent($('#ckFun').checked, $('#ckTer').checked); ckDlg.close(); refrescarTodo(); });
+$('#ckClose').addEventListener('click', () => ckDlg.close());
+function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress.hidden) renderProgress(); } }
+cargarFuentes(!!CONSENT?.terceros);
+$('#ckBar').hidden = !!CONSENT;
 
 /* ---------- arranque ---------- */
 async function init() {

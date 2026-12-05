@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://submit.jotform.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Simuladores académicos de Pedro Antonio Roca Alvarez — Tecnologías de la Información, UNEMI.">
@@ -32,6 +32,8 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
@@ -215,6 +217,7 @@
             <li><b>No hay registro ni inicio de sesión.</b> No pedimos nombre, correo, cédula ni contraseña.</li>
             <li><b>Progreso y ajustes:</b> tus notas, intentos, semestres plegados y ajustes de accesibilidad se guardan solo en el almacenamiento local de tu navegador o del teléfono, y únicamente si aceptas las cookies funcionales. Nunca se envían a un servidor nuestro.</li>
             <li><b>Datos técnicos del alojamiento:</b> la versión web está alojada en GitHub Pages. GitHub puede registrar la dirección IP de los visitantes por motivos de seguridad, según su propia declaración de privacidad.</li>
+            <li><b>Reportes y sugerencias:</b> si decides reportar una pregunta o enviar una sugerencia, se envía el texto de la pregunta, el motivo, tu comentario, la plataforma y la versión al formulario del autor en Jotform. Es anónimo; el contacto es opcional y solo se usa para responderte.</li>
             <li><b>Tipografías:</b> si aceptas los servicios de terceros, tu navegador descarga las fuentes desde Google Fonts, y Google recibe tu dirección IP para entregarlas.</li>
           </ul>
           <h2>3. Para qué</h2>
@@ -305,6 +308,7 @@
       <a href="#cookies">Cookies</a>
       <a href="#seguridad">Seguridad</a>
       <button type="button" class="linkbtn" data-ck-open>Preferencias de cookies</button>
+      <button type="button" class="linkbtn sug-link" data-sug-open><svg class="ic"><use href="#i-chat"/></svg>Enviar sugerencia</button>
     </nav>
     <small>Software libre y gratuito · Prohibida su venta · CC BY-NC-SA 4.0 · No es un sitio oficial de la UNEMI</small>
   </div>
@@ -395,11 +399,29 @@
 
 <section id="printDoc" class="print-doc" aria-hidden="true"></section>
 <aside class="upd" id="upd" role="status" aria-live="polite" hidden>
-  <span class="upd-ic" aria-hidden="true"><svg class="ic"><use href="#i-refresh"/></svg></span>
-  <div class="upd-txt"><b id="updT">Nueva versión disponible</b><span id="updM"></span></div>
-  <button class="btn primary" type="button" id="updGo">Actualizar</button>
-  <button class="icon-btn sm" type="button" id="updX" aria-label="Más tarde" title="Más tarde"><svg class="ic"><use href="#i-x"/></svg></button>
+  <span class="upd-ic" aria-hidden="true"><svg class="ic"><use href="#i-download"/></svg></span>
+  <div class="upd-txt"><b id="updT">Descargando nueva actualización</b><span id="updM"></span><i class="upd-bar"><i id="updBar"></i></i></div>
+  <button class="btn primary" type="button" id="updGo" hidden>Descargar</button>
+  <button class="icon-btn sm" type="button" id="updX" aria-label="Cerrar" title="Cerrar" hidden><svg class="ic"><use href="#i-x"/></svg></button>
 </aside>
+<dialog class="sheet" id="repDlg" aria-labelledby="repT">
+  <form class="sheet-in" id="repForm">
+    <div class="sheet-head"><h2 id="repT">Reportar pregunta</h2><button class="icon-btn sm" type="button" id="repClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p class="rep-q" id="repQ"></p>
+    <fieldset class="rep-mot" id="repMot"><legend id="repMotL">¿Qué está mal?</legend></fieldset>
+    <label class="rep-fld"><span id="repComL">Detalle (opcional): ¿cuál debería ser la respuesta correcta?</span>
+      <textarea id="repCom" rows="3" maxlength="800"></textarea></label>
+    <label class="rep-fld" id="repConW"><span>Correo o nombre (opcional, solo si quieres respuesta)</span>
+      <input id="repCon" type="text" maxlength="120" autocomplete="off"></label>
+    <p class="msg" id="repMsg" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn ghost" type="button" id="repCancel">Cancelar</button>
+      <button class="btn primary" type="submit" id="repSend">Enviar</button>
+    </div>
+    <p class="note tiny">Se envía de forma anónima al autor para corregir el banco. Ver <a href="#privacidad">privacidad</a>.</p>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <div class="warm" id="warm" aria-hidden="true"></div>
 <script src="app.js"></script>

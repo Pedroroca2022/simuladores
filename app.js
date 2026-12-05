@@ -27,7 +27,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.6.1';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.7.0';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[\d.]+(?:\s*\((\d+)\))?/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -358,7 +358,7 @@ function renderQuestion(q, st, locked) {
   const box = el('div');
   box.append(el('div', { class: 'q-head' }, [
     el('span', { class: 'q-num', text: `Pregunta ${EX.i + 1} de ${EX.qs.length}` }),
-    el('span', {}, [q.nueva ? el('span', { class: 'tag-new', text: 'Nueva' }) : null, ' ', el('span', { class: 'q-type', text: TIPO[q.t] })])
+    el('span', { class: 'q-tags' }, [q.nueva ? el('span', { class: 'tag-new', text: 'Nueva' }) : null, el('span', { class: 'q-type', text: TIPO[q.t] }), botonReportar(q)])
   ]));
   box.append(el('p', { class: 'qtxt', id: 'qtxt', text: q.p }));
   if (q.t === 'm') box.append(el('p', { class: 'qhint', text: 'Selecciona todas las correctas.' }));
@@ -548,7 +548,7 @@ function terminar(porTiempo) {
 function reviewItem(q, n, st) {
   const box = el('div', { class: 'rv' });
   const ok = st ? isCorrect(q, st) : null;
-  box.append(el('span', { class: 'n' + (ok == null ? '' : ok ? ' ok' : ' bad'), text: `#${n}` + (ok == null ? '' : ok ? ' · correcta' : ' · incorrecta') + (q.nueva ? ' · nueva' : '') }), el('p', { text: q.p }));
+  box.append(el('div', { class: 'rv-h' }, [el('span', { class: 'n' + (ok == null ? '' : ok ? ' ok' : ' bad'), text: `#${n}` + (ok == null ? '' : ok ? ' · correcta' : ' · incorrecta') + (q.nueva ? ' · nueva' : '') }), botonReportar(q)]), el('p', { text: q.p }));
   if (q.img) box.append(el('img', { class: 'qimg', src: q.img, alt: 'Figura de la pregunta', loading: 'lazy' }));
   const ul = el('ul');
   if (q.t === 'r') q.izq.forEach((t, i) => ul.append(el('li', { class: 'c' }, [icon('i-check'), el('span', { text: `${t} → ${q.der[q.par[i]]}` })])));
@@ -626,6 +626,72 @@ function imprimir(lista, filtrado) {
   (logo && logo.decode ? logo.decode().catch(() => {}) : Promise.resolve()).then(() => setTimeout(lanzar, 60));
 }
 
+/* ---------- reportar preguntas y sugerencias (se guardan en el formulario Jotform del autor) ---------- */
+const JF = { url: 'https://submit.jotform.com/submit/263381317158055', id: '263381317158055',
+  campos: { tipo: 'q2_q2_textbox0', motivo: 'q3_q3_textbox1', materia: 'q4_q4_textbox2', qid: 'q5_q5_textbox3', pregunta: 'q6_q6_textarea4', opciones: 'q7_q7_textarea5', comentario: 'q8_q8_textarea6', contacto: 'q9_q9_textbox7', version: 'q10_q10_textbox8', plataforma: 'q11_q11_textbox9' } };
+const MOT_REP = ['La respuesta marcada es incorrecta', 'Tiene más de una respuesta correcta', 'Error de redacción u ortografía', 'Opciones incompletas o repetidas', 'La imagen no se ve o no corresponde', 'Otro'];
+const MOT_SUG = ['Agregar preguntas o una materia', 'Idea o nueva función', 'Diseño o facilidad de uso', 'Algo no funciona', 'Otro'];
+const plataforma = () => APP ? `App Android (${APP_CODE || 'sin versión'})` : matchMedia('(display-mode: standalone)').matches ? 'App de escritorio' : 'Web';
+function toast(txt) { const t = $('#toast'); t.textContent = txt; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200); }
+async function enviarJF(datos) {
+  const fd = new FormData();
+  fd.append('formID', JF.id); fd.append('simple_spc', `${JF.id}-${JF.id}`);
+  for (const [k, v] of Object.entries(datos)) if (JF.campos[k]) fd.append(JF.campos[k], String(v ?? '').slice(0, 3000));
+  await fetch(JF.url, { method: 'POST', mode: 'no-cors', body: fd });   // respuesta opaca: si no hay error de red, se envió
+}
+const COLA = 'pr-sim-cola';
+async function vaciarCola() {
+  let cola = readJ(localStorage, COLA, []); if (!Array.isArray(cola) || !cola.length || !navigator.onLine) return;
+  const quedan = [];
+  for (const d of cola) { try { await enviarJF(d); } catch { quedan.push(d); } }
+  writeJ(localStorage, COLA, quedan.slice(-30));
+}
+window.addEventListener('online', vaciarCola);
+let REP = null;
+function abrirReporte(q, ctx) {
+  const sug = !q;
+  REP = { q, ctx, sug };
+  $('#repT').textContent = sug ? 'Enviar sugerencia' : 'Reportar pregunta';
+  $('#repQ').textContent = sug ? 'Cuéntanos qué mejorarías o qué te gustaría tener en los simuladores.' : `${ctx.materia} · Pregunta ${ctx.n}: ${q.p.slice(0, 220)}${q.p.length > 220 ? '…' : ''}`;
+  $('#repMotL').textContent = sug ? 'Tipo de sugerencia' : '¿Qué está mal?';
+  $('#repComL').textContent = sug ? 'Tu sugerencia' : 'Detalle (opcional): ¿cuál debería ser la respuesta correcta?';
+  $('#repConW').hidden = false;
+  const box = $('#repMot'); box.querySelectorAll('label').forEach(l => l.remove());
+  (sug ? MOT_SUG : MOT_REP).forEach((m, k) => box.append(el('label', { class: 'rep-op' }, [el('input', { type: 'radio', name: 'repMot', value: m, ...(k === 0 ? { checked: '' } : {}) }), el('span', { text: m })])));
+  $('#repCom').value = ''; $('#repCon').value = ''; $('#repMsg').textContent = ''; $('#repSend').disabled = false;
+  if (!$('#repDlg').open) $('#repDlg').showModal();
+}
+function opcionesTexto(q) {
+  if (q.t === 'r') return q.izq.map((x, i) => `${x} → ${q.der[q.par[i]]}`).join('\n');
+  return q.o.map((o, j) => `${q.c.includes(j) ? '✓' : ' '} ${String.fromCharCode(65 + j)}) ${o}`).join('\n');
+}
+$('#repForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!REP) return;
+  const mot = (document.querySelector('input[name=repMot]:checked') || {}).value || '';
+  const com = $('#repCom').value.trim();
+  if (REP.sug && com.length < 5) { $('#repMsg').textContent = 'Escribe tu sugerencia (al menos 5 caracteres).'; return; }
+  // límites anti-abuso: 1 reporte por pregunta en la sesión y 25 envíos por día en el dispositivo
+  const hoyK = new Date().toDateString(); const cnt = readJ(localStorage, 'pr-sim-envios', {});
+  if (cnt.d !== hoyK) { cnt.d = hoyK; cnt.n = 0; }
+  if (cnt.n >= 25) { $('#repMsg').textContent = 'Llegaste al límite de envíos de hoy. ¡Gracias por ayudar!'; return; }
+  const clave = REP.sug ? '' : `pr-sim-rep-${REP.ctx.qid}`;
+  try { if (clave && sessionStorage.getItem(clave)) { $('#repMsg').textContent = 'Ya reportaste esta pregunta. ¡Gracias!'; return; } } catch {}
+  const datos = REP.sug
+    ? { tipo: 'Sugerencia', motivo: mot, comentario: com, contacto: $('#repCon').value.trim(), version: WEB_VERSION, plataforma: plataforma(), materia: CUR?.meta?.nombre || '' }
+    : { tipo: 'Reporte de pregunta', motivo: mot, materia: REP.ctx.materia, qid: REP.ctx.qid, pregunta: REP.q.p, opciones: opcionesTexto(REP.q), comentario: com, contacto: $('#repCon').value.trim(), version: WEB_VERSION, plataforma: plataforma() };
+  $('#repSend').disabled = true; $('#repSend').textContent = 'Enviando…';
+  try { await enviarJF(datos); toast(REP.sug ? '¡Gracias! Recibimos tu sugerencia.' : '¡Gracias! Revisaremos esta pregunta.'); }
+  catch { const c = readJ(localStorage, COLA, []); (Array.isArray(c) ? c : []).push(datos); writeJ(localStorage, COLA, (Array.isArray(c) ? c : [datos]).slice(-30)); toast('Sin conexión: se enviará automáticamente cuando vuelva el internet.'); }
+  cnt.n++; writeJ(localStorage, 'pr-sim-envios', cnt);
+  try { if (clave) sessionStorage.setItem(clave, '1'); } catch {}
+  $('#repSend').textContent = 'Enviar'; $('#repDlg').close();
+});
+for (const id of ['#repClose', '#repCancel']) $(id).addEventListener('click', () => $('#repDlg').close());
+document.addEventListener('click', e => { if (e.target.closest('[data-sug-open]')) { e.preventDefault(); abrirReporte(null, null); } });
+const ctxPregunta = q => { const k = CUR.qs.indexOf(q); return { materia: CUR.meta.nombre, n: k + 1, qid: `${CUR.meta.id}#${k + 1}${q.nueva ? '-nueva' : ''}` }; };
+const botonReportar = q => el('button', { class: 'rep-btn', type: 'button', title: 'Reportar esta pregunta', 'aria-label': 'Reportar esta pregunta', onclick: ev => { ev.stopPropagation(); abrirReporte(q, ctxPregunta(q)); } }, icon('i-report'));
+
 /* ---------- progreso ---------- */
 function renderProgress() {
   const res = store.get().res || {};
@@ -670,21 +736,32 @@ $('#ckBar').hidden = !!CONSENT;
 
 /* ---------- aviso de actualización ---------- */
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-let avisoMostrado = '';
-function mostrarAviso(clave, titulo, texto, boton, accion) {
+function avisoApk(clave, titulo, texto, url) {
   try { if (sessionStorage.getItem('pr-sim-aviso-' + clave)) return; } catch {}
-  if (avisoMostrado === clave) return; avisoMostrado = clave;
   const t = $('#upd');
-  $('#updT').textContent = titulo; $('#updM').textContent = texto; $('#updGo').textContent = boton;
-  $('#updGo').onclick = accion;
+  $('#updT').textContent = titulo; $('#updM').textContent = texto;
+  $('#updBar').parentElement.hidden = true;
+  $('#updGo').hidden = false; $('#updX').hidden = false;
+  $('#updGo').onclick = () => { location.href = url; };
   $('#updX').onclick = () => { t.hidden = true; try { sessionStorage.setItem('pr-sim-aviso-' + clave, '1'); } catch {} };
   t.hidden = false;
 }
-async function actualizarAhora() {
-  $('#updGo').disabled = true; $('#updGo').textContent = 'Actualizando…';
-  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
-  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
-  location.reload();
+async function autoActualizar(version, notas) {
+  try { if (sessionStorage.getItem('pr-sim-upd-' + version)) return; sessionStorage.setItem('pr-sim-upd-' + version, '1'); } catch {}
+  const t = $('#upd');
+  $('#updT').textContent = 'Descargando nueva actualización';
+  $('#updM').textContent = notas || `Versión ${version}`;
+  $('#updGo').hidden = true; $('#updX').hidden = true; $('#updBar').parentElement.hidden = false;
+  $('#updBar').style.width = '0%';
+  t.hidden = false;
+  requestAnimationFrame(() => { $('#updBar').style.transition = 'width 2s linear'; $('#updBar').style.width = '100%'; });
+  const limpiar = (async () => {
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
+    try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
+  })();
+  await Promise.all([limpiar, new Promise(r => setTimeout(r, 2100))]);
+  $('#updT').textContent = 'Actualización lista';
+  setTimeout(() => location.reload(), 250);
 }
 async function buscarActualizacion() {
   let v;
@@ -692,12 +769,10 @@ async function buscarActualizacion() {
   if (!v || typeof v !== 'object') return;
   if (APP && v.apk && Number(v.apk.code) > APP_CODE && APP_CODE > 0 && typeof v.apk.url === 'string' && /^[\w./-]+\.apk$/.test(v.apk.url)) {
     const url = new URL(v.apk.url, 'https://pedroroca2022.github.io/simuladores/').href;
-    mostrarAviso('apk' + v.apk.code, `Nueva versión de la app (${str(v.apk.version, 12)})`, 'Descárgala e instálala encima: conservas tu progreso.', 'Descargar', () => { location.href = url; });
+    avisoApk('apk' + v.apk.code, `Nueva versión de la app (${str(v.apk.version, 12)})`, 'Descárgala e instálala encima: conservas tu progreso.', url);
     return;
   }
-  if (typeof v.web === 'string' && cmpVer(v.web, WEB_VERSION) > 0) {
-    mostrarAviso('web' + v.web, 'Nueva versión disponible', str(v.notas, 140) || 'Mejoras y preguntas nuevas.', 'Actualizar', actualizarAhora);
-  }
+  if (typeof v.web === 'string' && cmpVer(v.web, WEB_VERSION) > 0 && !EX) autoActualizar(str(v.web, 20), str(v.notas, 140));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) buscarActualizacion(); });
 setInterval(buscarActualizacion, 30 * 60 * 1000);
@@ -726,6 +801,7 @@ async function init() {
   window.addEventListener('hashchange', route);
   route();
   setTimeout(buscarActualizacion, 1500);
+  setTimeout(vaciarCola, 4000);
 }
 init();
 }

@@ -399,7 +399,7 @@ html.app .foot small{display:block}
 
 /* ===== Documento impreso ===== */
 @media print{
-  @page{size:A4;margin:16mm 14mm 16mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Inter,Arial,sans-serif;color:#777}@bottom-left{content:"Simuladores TI · Uso libre y gratuito";font:8pt Inter,Arial,sans-serif;color:#777}}
+  @page{size:A4;margin:16mm 14mm 16mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Inter,Arial,sans-serif;color:#777}@bottom-left{content:"Simuladores TI · Gratuito para la comunidad estudiantil · Prohibida su venta";font:8pt Inter,Arial,sans-serif;color:#777}}
   :root{--fs:100%}
   html,body{background:#fff!important;color:#111!important}
   body > *:not(#printDoc){display:none!important}
@@ -426,6 +426,12 @@ html.app .foot small{display:block}
   .pd-rel td{padding:2pt 6pt 2pt 0;vertical-align:top}.pd-rel .pd-arrow{color:#888}.pd-rel .pd-ok{color:#0f6b31;font-weight:700}
   .pd-ans{margin:2pt 0 0 24pt;font-size:9pt;color:#333}
   .pd-exp{margin:3pt 0 0 24pt;font-size:9pt;color:#444;padding:4pt 6pt;border-left:2pt solid #0047AB;background:#f4f6fb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pd-wm{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden}
+  .pd-wm-main{position:absolute;top:50%;left:50%;translate:-50% -50%;rotate:-32deg;text-align:center;color:#0047AB;opacity:.07;white-space:nowrap}
+  .pd-wm-main b{display:block;font-size:64pt;font-weight:800;letter-spacing:.06em}
+  .pd-wm-main span{display:block;font-size:13pt;font-weight:600}
+  .pd-wm-line{margin:0;rotate:-32deg;white-space:nowrap;font-size:7.5pt;font-weight:600;color:#0047AB;opacity:.09;letter-spacing:.02em}
+  .pd-head,.pd-title,.pd-list,.pd-foot{position:relative;z-index:1}
   .pd-foot{margin-top:12pt;padding-top:6pt;border-top:.6pt solid #d6dae3;font-size:8pt;color:#666;text-align:center}
 }
 

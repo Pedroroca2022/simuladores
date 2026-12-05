@@ -603,8 +603,12 @@ function imprimir(lista, filtrado) {
     if (q.e) li.append(el('p', { class: 'pd-exp' }, [el('b', { text: 'Explicación: ' }), q.e]));
     ol.append(li);
   });
-  const pie = el('footer', { class: 'pd-foot', text: 'Simuladores TI · Software libre y gratuito (CC BY-NC-SA 4.0) · Prohibida su venta · No es material oficial de la UNEMI' });
-  doc.replaceChildren(head, titulo, ol, pie);
+  const pie = el('footer', { class: 'pd-foot', text: 'Simuladores TI · Software libre y gratuito (CC BY-NC-SA 4.0) · Prohibida su comercialización, venta, suscripción o uso por academias · Uso gratuito para la comunidad estudiantil, accesible para todos · No es material oficial de la UNEMI' });
+  const wm = el('div', { class: 'pd-wm', 'aria-hidden': 'true' }, [
+    el('div', { class: 'pd-wm-main' }, [el('b', { text: 'SIMULADORES TI' }), el('span', { text: 'Uso gratuito para la comunidad estudiantil · Accesible para todos' })]),
+    ...Array.from({ length: 6 }, () => el('p', { class: 'pd-wm-line', text: 'Simuladores TI · Prohibida su comercialización: no se permite su venta, licencias pagadas, suscripciones ni uso por academias · Uso gratuito para la comunidad estudiantil' }))
+  ]);
+  doc.replaceChildren(wm, head, titulo, ol, pie);
   const prev = document.title;
   document.title = `Banco de preguntas - ${m.nombre}`;
   const fin = () => { document.title = prev; };

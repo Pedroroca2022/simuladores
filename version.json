@@ -1,5 +1,9 @@
 {
- "web": "1.6.0",
- "notas": "Aviso de actualizaciones, logo nuevo, imprimir repaso y mejoras.",
- "apk": { "version": "1.6", "code": 7, "url": "descargas/Simuladores-TI.apk" }
+ "web": "1.6.1",
+ "notas": "Impresión con logo nuevo centrado y hojas siempre en blanco.",
+ "apk": {
+  "version": "1.6",
+  "code": 7,
+  "url": "descargas/Simuladores-TI.apk"
+ }
 }

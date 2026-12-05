@@ -1,5 +1,5 @@
 // Simuladores TI — funciona sin conexión una vez visitado. Solo guarda archivos del propio sitio.
-const CACHE = 'simuladores-v3';
+const CACHE = 'simuladores-v4';
 const BASE = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'data/index.json',
   'version.json', 'icons/logo.svg', 'icons/favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });

@@ -401,16 +401,15 @@ html.app .foot small{display:block}
 @media print{
   @page{size:A4;margin:16mm 14mm 16mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Inter,Arial,sans-serif;color:#777}@bottom-left{content:"Simuladores TI · Gratuito para la comunidad estudiantil · Prohibida su venta";font:8pt Inter,Arial,sans-serif;color:#777}}
   :root{--fs:100%}
-  html,body{background:#fff!important;color:#111!important}
+  :root,:root[data-tema],html,body{color-scheme:light!important;background:#fff!important;color:#111!important}
+  @page{background:#fff}
   body > *:not(#printDoc){display:none!important}
   .print-doc{display:block!important;font:10.5pt/1.45 Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#111}
-  .pd-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8pt;border-bottom:2pt solid #0047AB}
-  .pd-brand{display:flex;align-items:center;gap:8pt}
-  .pd-mark{display:inline-grid;place-items:center;width:24pt;height:24pt;border-radius:6pt;background:#0047AB;color:#fff;font-weight:700;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:inset 0 -2pt 0 #88DB1A}
-  .pd-logo{width:30pt;height:30pt;display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .pd-brand b{display:block;font-size:11pt}.pd-brand small{display:block;color:#555;font-size:8.5pt}
-  .pd-meta{display:flex;flex-direction:column;align-items:flex-end;font-size:8.5pt;color:#555}
-  .pd-title{margin:12pt 0 10pt}
+  .pd-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3pt;padding-bottom:10pt;border-bottom:2pt solid #2453F0}
+  .pd-logo{width:62pt;height:62pt;display:block;margin:0 auto 2pt}
+  .pd-name{font-size:15pt;color:#0b1b3a;letter-spacing:-.01em}
+  .pd-sub{font-size:8.5pt;color:#555}
+  .pd-title{margin:12pt 0 10pt;text-align:center}
   .pd-title h1{font-size:18pt;margin:0 0 2pt;color:#0b1b3a;letter-spacing:-.01em}
   .pd-title p{margin:0;color:#555;font-size:9pt}
   .pd-list{list-style:none;margin:0;padding:0}

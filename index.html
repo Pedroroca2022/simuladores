@@ -394,6 +394,12 @@
 </dialog>
 
 <section id="printDoc" class="print-doc" aria-hidden="true"></section>
+<aside class="upd" id="upd" role="status" aria-live="polite" hidden>
+  <span class="upd-ic" aria-hidden="true"><svg class="ic"><use href="#i-refresh"/></svg></span>
+  <div class="upd-txt"><b id="updT">Nueva versión disponible</b><span id="updM"></span></div>
+  <button class="btn primary" type="button" id="updGo">Actualizar</button>
+  <button class="icon-btn sm" type="button" id="updX" aria-label="Más tarde" title="Más tarde"><svg class="ic"><use href="#i-x"/></svg></button>
+</aside>
 <div class="dim" id="dim" aria-hidden="true"></div>
 <div class="warm" id="warm" aria-hidden="true"></div>
 <script src="app.js"></script>

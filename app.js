@@ -27,6 +27,8 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
+const WEB_VERSION = '1.6.0';            // súbela junto con version.json en cada publicación
+const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[\d.]+(?:\s*\((\d+)\))?/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
 const clock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -579,7 +581,7 @@ function imprimir(lista, filtrado) {
   const m = CUR.meta, hoy = new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
   const doc = $('#printDoc');
   const head = el('header', { class: 'pd-head' }, [
-    el('div', { class: 'pd-brand' }, [el('span', { class: 'pd-mark', text: 'PR' }), el('div', {}, [el('b', { text: 'Simuladores TI' }), el('small', { text: 'Banco de preguntas con respuestas' })])]),
+    el('div', { class: 'pd-brand' }, [el('img', { class: 'pd-logo', src: 'icons/icon-192.png', alt: '', width: '34', height: '34' }), el('div', {}, [el('b', { text: 'Simuladores TI' }), el('small', { text: 'Banco de preguntas con respuestas' })])]),
     el('div', { class: 'pd-meta' }, [el('span', { text: GRUPOS[m.grupo] || '' }), el('span', { text: hoy })])
   ]);
   const titulo = el('div', { class: 'pd-title' }, [
@@ -660,6 +662,40 @@ function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress
 cargarFuentes(!!CONSENT?.terceros);
 $('#ckBar').hidden = !!CONSENT;
 
+/* ---------- aviso de actualización ---------- */
+const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+let avisoMostrado = '';
+function mostrarAviso(clave, titulo, texto, boton, accion) {
+  try { if (sessionStorage.getItem('pr-sim-aviso-' + clave)) return; } catch {}
+  if (avisoMostrado === clave) return; avisoMostrado = clave;
+  const t = $('#upd');
+  $('#updT').textContent = titulo; $('#updM').textContent = texto; $('#updGo').textContent = boton;
+  $('#updGo').onclick = accion;
+  $('#updX').onclick = () => { t.hidden = true; try { sessionStorage.setItem('pr-sim-aviso-' + clave, '1'); } catch {} };
+  t.hidden = false;
+}
+async function actualizarAhora() {
+  $('#updGo').disabled = true; $('#updGo').textContent = 'Actualizando…';
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
+  location.reload();
+}
+async function buscarActualizacion() {
+  let v;
+  try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return; v = await r.json(); } catch { return; }
+  if (!v || typeof v !== 'object') return;
+  if (APP && v.apk && Number(v.apk.code) > APP_CODE && APP_CODE > 0 && typeof v.apk.url === 'string' && /^[\w./-]+\.apk$/.test(v.apk.url)) {
+    const url = new URL(v.apk.url, 'https://pedroroca2022.github.io/simuladores/').href;
+    mostrarAviso('apk' + v.apk.code, `Nueva versión de la app (${str(v.apk.version, 12)})`, 'Descárgala e instálala encima: conservas tu progreso.', 'Descargar', () => { location.href = url; });
+    return;
+  }
+  if (typeof v.web === 'string' && cmpVer(v.web, WEB_VERSION) > 0) {
+    mostrarAviso('web' + v.web, 'Nueva versión disponible', str(v.notas, 140) || 'Mejoras y preguntas nuevas.', 'Actualizar', actualizarAhora);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) buscarActualizacion(); });
+setInterval(buscarActualizacion, 30 * 60 * 1000);
+
 /* ---------- app de escritorio / celular (PWA) ---------- */
 let instalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (!APP) $('#installBtn').hidden = false; });
@@ -683,6 +719,7 @@ async function init() {
   $('#q').addEventListener('input', renderGrid);
   window.addEventListener('hashchange', route);
   route();
+  setTimeout(buscarActualizacion, 1500);
 }
 init();
 }

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Simuladores TI</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D5BE0"/><stop offset=".55" stop-color="#1246B8"/><stop offset="1" stop-color="#0A2C7A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".2" r=".7">
+      <stop offset="0" stop-color="#88DB1A" stop-opacity=".28"/><stop offset="1" stop-color="#88DB1A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="232" fill="url(#glow)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="226" fill="none" stroke="url(#sheen)" stroke-width="12"/>
+  <g>
+    <rect x="253.0" y="689.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.38"/>
+    <rect x="253.0" y="555.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.38"/>
+    <rect x="437.0" y="689.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.62"/>
+    <rect x="437.0" y="555.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.62"/>
+    <rect x="437.0" y="421.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.62"/>
+    <rect x="621.0" y="689.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="621.0" y="555.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="621.0" y="421.0" width="150" height="104" rx="30" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="621.0" y="287.0" width="150" height="104" rx="30" fill="#88DB1A"/>
+    <path d="M661.0 341.0 l30 28 l50 -56" fill="none" stroke="#0A2C7A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://submit.jotform.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://submit.jotform.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Simuladores académicos de Pedro Antonio Roca Alvarez — Tecnologías de la Información, UNEMI.">
 <title>Pedro Roca · Simuladores</title>
@@ -285,6 +286,11 @@
             <li><b>Sin datos personales en servidores</b>: todo tu avance vive en tu dispositivo.</li>
             <li><b>Contenido tratado como texto</b>: preguntas y respuestas se muestran como texto plano, lo que evita inyección de código.</li>
             <li><b>App firmada digitalmente</b>: el APK oficial está firmado por el autor; solo instala el que se publica en el repositorio oficial.</li>
+            <li><b>App Android protegida</b>: la app no puede leer tus archivos, fotos, contactos ni ubicación; solo abre su propio contenido por HTTPS, bloquea enlaces peligrosos, usa Google Safe Browsing y no confía en certificados instalados por terceros.</li>
+            <li><b>Actualizaciones verificadas</b>: el contenido nuevo solo se descarga del sitio oficial por HTTPS, sin redirecciones, con límite de tamaño y guardado de forma segura.</li>
+            <li><b>Protección contra suplantación</b>: el sitio oficial no se deja cargar dentro de otras páginas (clickjacking) y no envía información de origen a otros sitios.</li>
+            <li><b>Reportes seguros</b>: lo que envías se limpia antes de guardarse, hay límites de envíos y filtros contra bots.</li>
+            <li><b>Revisión continua</b>: el código se analiza automáticamente (análisis estático y de dependencias) en cada cambio, y los errores técnicos se registran de forma anónima para corregirlos rápido.</li>
           </ul>
           <h2>Recomendaciones</h2>
           <ul>
@@ -293,7 +299,7 @@
             <li>Mantén tu navegador y tu Android actualizados.</li>
           </ul>
           <h2>Reportar una vulnerabilidad</h2>
-          <p>Si encuentras un problema de seguridad, repórtalo de forma responsable en <a href="https://github.com/Pedroroca2022/simuladores/issues" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores/issues</a>, sin publicar detalles que permitan explotarlo antes de que se corrija.</p>
+          <p>Si encuentras un problema de seguridad, repórtalo en privado desde «Enviar sugerencia» (elige «Algo no funciona») o en <a href="https://form.jotform.com/263381317158055" rel="noopener noreferrer" target="_blank">el formulario de reportes</a>. No publiques los detalles en sitios públicos hasta que se corrija. Política completa: <a href="https://github.com/Pedroroca2022/simuladores/blob/main/SECURITY.md" rel="noopener noreferrer" target="_blank">SECURITY.md</a>.</p>
         </article>
       </div>
     </div>
@@ -406,6 +412,7 @@
 </aside>
 <dialog class="sheet" id="repDlg" aria-labelledby="repT">
   <form class="sheet-in" id="repForm">
+      <input class="hp" type="text" id="repWeb" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="sheet-head"><h2 id="repT">Reportar pregunta</h2><button class="icon-btn sm" type="button" id="repClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <p class="rep-q" id="repQ"></p>
     <fieldset class="rep-mot" id="repMot"><legend id="repMotL">¿Qué está mal?</legend></fieldset>

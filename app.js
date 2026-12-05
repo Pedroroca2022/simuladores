@@ -6,6 +6,10 @@ const ID_RE = /^[a-z0-9-]{1,80}$/;
 const IMG_RE = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 const SVGNS = 'http://www.w3.org/2000/svg';
 const $ = s => document.querySelector(s);
+/* ---------- seguridad: no permitir que el sitio oficial se cargue dentro de otra página (clickjacking) ---------- */
+if (location.hostname.endsWith('github.io') && window.top !== window.self) {
+  try { window.top.location.replace(location.href); } catch { document.documentElement.hidden = true; }
+}
 const el = (tag, props = {}, kids = []) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -27,8 +31,8 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.7.1';            // súbela junto con version.json en cada publicación
-const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[\d.]+(?:\s*\((\d+)\))?/); return m && m[1] ? Number(m[1]) : 0; })();
+const WEB_VERSION = '1.7.2';            // súbela junto con version.json en cada publicación
+const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
 const clock = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -633,12 +637,31 @@ const MOT_REP = ['La respuesta marcada es incorrecta', 'Tiene más de una respue
 const MOT_SUG = ['Agregar preguntas o una materia', 'Idea o nueva función', 'Diseño o facilidad de uso', 'Algo no funciona', 'Otro'];
 const plataforma = () => APP ? `App Android (${APP_CODE || 'sin versión'})` : matchMedia('(display-mode: standalone)').matches ? 'App de escritorio' : 'Web';
 function toast(txt) { const t = $('#toast'); t.textContent = txt; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3200); }
+// quita caracteres de control y neutraliza fórmulas (=, +, -, @) para que nada se ejecute al exportar a Excel
+function limpioJF(v) {
+  let t = String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').slice(0, 3000);
+  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+  return t;
+}
 async function enviarJF(datos) {
   const fd = new FormData();
   fd.append('formID', JF.id); fd.append('simple_spc', `${JF.id}-${JF.id}`);
-  for (const [k, v] of Object.entries(datos)) if (JF.campos[k]) fd.append(JF.campos[k], String(v ?? '').slice(0, 3000));
+  for (const [k, v] of Object.entries(datos)) if (JF.campos[k]) fd.append(JF.campos[k], limpioJF(v));
   await fetch(JF.url, { method: 'POST', mode: 'no-cors', body: fd });   // respuesta opaca: si no hay error de red, se envió
 }
+/* ---------- monitoreo de errores (sin datos personales; máx. 1 por sesión y 3 por día) ---------- */
+function registrarError(msg, origen) {
+  try {
+    if (sessionStorage.getItem('pr-sim-err')) return; sessionStorage.setItem('pr-sim-err', '1');
+    const hoy = new Date().toDateString(); const c = readJ(localStorage, 'pr-sim-errd', {});
+    if (c.d !== hoy) { c.d = hoy; c.n = 0; } if (c.n >= 3) return; c.n++; writeJ(localStorage, 'pr-sim-errd', c);
+    const ruta = location.hash.replace(/[^#\w-]/g, '').slice(0, 60);
+    enviarJF({ tipo: 'Error técnico', motivo: str(String(msg || 'desconocido'), 300), opciones: str(String(origen || ''), 300),
+      qid: ruta, version: WEB_VERSION, plataforma: plataforma() }).catch(() => {});
+  } catch {}
+}
+window.addEventListener('error', e => { if (e && e.message) registrarError(e.message, `${(e.filename || '').split('/').pop()}:${e.lineno || 0}`); });
+window.addEventListener('unhandledrejection', e => registrarError(e && e.reason && (e.reason.message || e.reason), 'promesa'));
 const COLA = 'pr-sim-cola';
 async function vaciarCola() {
   let cola = readJ(localStorage, COLA, []); if (!Array.isArray(cola) || !cola.length || !navigator.onLine) return;
@@ -668,6 +691,7 @@ function opcionesTexto(q) {
 $('#repForm').addEventListener('submit', async e => {
   e.preventDefault();
   if (!REP) return;
+  if ($('#repWeb') && $('#repWeb').value) return;   // campo trampa: solo lo llenan los bots
   const mot = (document.querySelector('input[name=repMot]:checked') || {}).value || '';
   const com = $('#repCom').value.trim();
   if (REP.sug && com.length < 5) { $('#repMsg').textContent = 'Escribe tu sugerencia (al menos 5 caracteres).'; return; }

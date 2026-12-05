@@ -534,3 +534,4 @@ body.focus .toast{bottom:5rem}
 .enc-mas .btn{align-self:flex-end;padding:.45rem 1rem;font-size:.85rem}
 @media (max-width:600px){.enc{right:12px;left:12px;width:auto;bottom:76px}}
 @media (prefers-reduced-motion:reduce){.enc{animation:none}}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}

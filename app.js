@@ -27,7 +27,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.7.0';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.7.1';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[\d.]+(?:\s*\((\d+)\))?/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -763,6 +763,46 @@ async function autoActualizar(version, notas) {
   $('#updT').textContent = 'Actualización lista';
   setTimeout(() => location.reload(), 250);
 }
+/* ---------- encuesta de experiencia: aparece una sola vez tras 10 min de estudio ---------- */
+const ENC_K = 'pr-sim-encuesta', ENC_MIN = 10;
+const CARA_TXT = { 1: 'Muy mala', 2: 'Mala', 3: 'Regular', 4: 'Buena', 5: 'Excelente' };
+let ENC_SEL = 0;
+function encEstado() { return readJ(localStorage, ENC_K, null) || readJ(sessionStorage, ENC_K, { seg: 0 }); }
+function encGuardar(v) { writeJ(area(), ENC_K, v); }
+function estudiando() { return !document.hidden && (EX || location.hash.startsWith('#m-')); }
+setInterval(() => {
+  if (!estudiando()) return;
+  const st = encEstado(); if (st.hecho) return;
+  st.seg = (st.seg || 0) + 15; encGuardar(st);
+  if (st.seg >= ENC_MIN * 60 && $('#enc').hidden && !document.querySelector('dialog[open]')) mostrarEncuesta();
+}, 15000);
+function mostrarEncuesta() {
+  ENC_SEL = 0; $('#encMas').hidden = true; $('#encCom').value = '';
+  document.querySelectorAll('.enc-cara').forEach(b => b.classList.remove('on'));
+  $('#encT').textContent = '¿Cómo va tu experiencia con el simulador?';
+  $('#enc').hidden = false;
+}
+function cerrarEncuesta(enviada) {
+  const st = encEstado(); st.hecho = enviada ? 'calificó' : 'omitió'; encGuardar(st);
+  $('#enc').hidden = true;
+}
+async function enviarEncuesta() {
+  if (!ENC_SEL) return;
+  const st = encEstado();
+  const datos = { tipo: 'Calificación del simulador', motivo: `${ENC_SEL}/5 · ${CARA_TXT[ENC_SEL]}`, materia: CUR?.meta?.nombre || '',
+    opciones: `Tiempo de estudio: ${Math.round((st.seg || 0) / 60)} min`, comentario: $('#encCom').value.trim(), version: WEB_VERSION, plataforma: plataforma() };
+  cerrarEncuesta(true);
+  try { await enviarJF(datos); } catch { const c = readJ(localStorage, COLA, []); c.push(datos); writeJ(localStorage, COLA, c.slice(-30)); }
+  toast('¡Gracias por calificar el simulador!');
+}
+document.querySelectorAll('.enc-cara').forEach(b => b.addEventListener('click', () => {
+  ENC_SEL = +b.dataset.v;
+  document.querySelectorAll('.enc-cara').forEach(x => x.classList.toggle('on', x === b));
+  $('#encMas').hidden = false; $('#encCom').focus({ preventScroll: true });
+}));
+$('#encEnviar').addEventListener('click', enviarEncuesta);
+$('#encX').addEventListener('click', () => { if (ENC_SEL) enviarEncuesta(); else cerrarEncuesta(false); });
+
 async function buscarActualizacion() {
   let v;
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return; v = await r.json(); } catch { return; }

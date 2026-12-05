@@ -391,6 +391,10 @@ html.app .foot small{display:block}
 /* ===== Repaso: barra con imprimir ===== */
 .rep-bar{display:flex;gap:.5rem;align-items:center}
 .rep-bar .filter{margin:0;flex:1}
+.print-btn{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.75rem;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#1f4fd1,#0d3a9e);box-shadow:0 4px 12px -4px rgba(31,79,209,.55);transition:filter .15s,box-shadow .15s}
+.print-btn:hover{filter:brightness(1.1);box-shadow:0 6px 16px -4px rgba(31,79,209,.7)}
+.print-btn .ic{width:1.3rem;height:1.3rem}
+:root[data-tema=dark] .print-btn{background:linear-gradient(135deg,#6b8cff,#3d63e0);color:#0b1020}
 .print-doc{display:none}
 
 /* ===== Documento impreso ===== */
@@ -424,3 +428,6 @@ html.app .foot small{display:block}
   .pd-exp{margin:3pt 0 0 24pt;font-size:9pt;color:#444;padding:4pt 6pt;border-left:2pt solid #0047AB;background:#f4f6fb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pd-foot{margin-top:12pt;padding-top:6pt;border-top:.6pt solid #d6dae3;font-size:8pt;color:#666;text-align:center}
 }
+
+.install-btn{color:#fff;background:linear-gradient(135deg,#1D5BE0,#0A2C7A);border:0}
+.install-btn:hover{filter:brightness(1.1);background:linear-gradient(135deg,#1D5BE0,#0A2C7A)}

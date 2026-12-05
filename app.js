@@ -567,7 +567,7 @@ function renderRepaso() {
   };
   inp.addEventListener('input', () => { const k = nrm(inp.value.trim()); list = k ? qs.filter(q => nrm(q.p + ' ' + (q.o || q.izq || []).join(' ')).includes(k)) : qs; shown = 30; paint(); });
   more.addEventListener('click', () => { shown += 30; paint(); });
-  const btnPrint = el('button', { class: 'btn ghost', type: 'button', title: 'Imprimir o guardar como PDF', onclick: () => imprimir(list, !!inp.value.trim()) }, [icon('i-print'), 'Imprimir']);
+  const btnPrint = el('button', { class: 'print-btn', type: 'button', title: 'Imprimir preguntas y respuestas (o guardar PDF)', 'aria-label': 'Imprimir preguntas y respuestas', onclick: () => imprimir(list, !!inp.value.trim()) }, icon('i-print'));
   const bar = el('div', { class: 'rep-bar' }, [inp, btnPrint]);
   $('#stage').replaceChildren(bar, el('p', { class: 'note', text: `${fmt(qs.length)} preguntas con su respuesta correcta.` }), out, el('div', { class: 'actions' }, more));
   paint();
@@ -655,6 +655,13 @@ $('#ckClose').addEventListener('click', () => ckDlg.close());
 function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress.hidden) renderProgress(); } }
 cargarFuentes(!!CONSENT?.terceros);
 $('#ckBar').hidden = !!CONSENT;
+
+/* ---------- app de escritorio / celular (PWA) ---------- */
+let instalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (!APP) $('#installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { instalar = null; $('#installBtn').hidden = true; });
+$('#installBtn').addEventListener('click', async () => { if (!instalar) return; instalar.prompt(); try { await instalar.userChoice; } catch {} instalar = null; $('#installBtn').hidden = true; });
+if (!APP && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }
 
 /* ---------- arranque ---------- */
 async function init() {

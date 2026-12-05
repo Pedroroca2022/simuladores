@@ -1,0 +1,5 @@
+Contact: https://form.jotform.com/263381317158055
+Policy: https://github.com/Pedroroca2022/simuladores/blob/main/SECURITY.md
+Canonical: https://pedroroca2022.github.io/simuladores/.well-known/security.txt
+Preferred-Languages: es, en
+Expires: 2027-12-31T23:59:59.000Z

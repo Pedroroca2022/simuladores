@@ -3,12 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://submit.jotform.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://submit.jotform.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Simuladores académicos de Pedro Antonio Roca Alvarez — Tecnologías de la Información, UNEMI.">
-<title>Pedro Roca · Simuladores</title>
+<meta name="description" content="Simuladores TI: banco de preguntas 100% gratis para practicar las materias de Tecnologías de la Información de la UNEMI. Modo práctica, simulacro y repaso, en web, computadora y Android.">
+<title>Simuladores TI · Banco de preguntas gratis · TI UNEMI</title>
+<link rel="canonical" href="https://pedroroca2022.github.io/simuladores/">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Pedro Antonio Roca Alvarez">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_EC">
+<meta property="og:site_name" content="Simuladores TI">
+<meta property="og:title" content="Simuladores TI · Banco de preguntas gratis">
+<meta property="og:description" content="Practica las materias de TI de la UNEMI con simulacros, práctica y repaso. 100% gratis para todos, sin registro.">
+<meta property="og:url" content="https://pedroroca2022.github.io/simuladores/">
+<meta property="og:image" content="https://pedroroca2022.github.io/simuladores/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simuladores TI: banco de preguntas gratis para la carrera de TI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simuladores TI · Banco de preguntas gratis">
+<meta name="twitter:description" content="Practica las materias de TI de la UNEMI con simulacros, práctica y repaso. 100% gratis para todos.">
+<meta name="twitter:image" content="https://pedroroca2022.github.io/simuladores/icons/og-image.png">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -87,8 +105,8 @@
 <header class="top" id="top">
   <div class="wrap top-in">
     <nav class="nav main-nav" aria-label="Principal">
-      <a href="#inicio"><svg class="ic"><use href="#i-grid"/></svg><span>Malla</span></a>
-      <a href="#progreso"><svg class="ic"><use href="#i-chart"/></svg><span>Progreso</span></a>
+      <a href="#inicio" aria-label="Malla"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Malla</span></a>
+      <a href="#progreso" aria-label="Progreso"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Progreso</span></a>
     </nav>
     <button class="icon-btn install-btn" id="installBtn" type="button" aria-label="Instalar la app en este equipo" title="Instalar como aplicación" hidden><svg class="ic"><use href="#i-download"/></svg></button>
     <button class="icon-btn fs-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa (modo concentración)"><svg class="ic"><use href="#i-max"/></svg></button>
@@ -109,6 +127,7 @@
             <input id="q" type="search" placeholder="Buscar materia" autocomplete="off" maxlength="60">
           </label>
         </div>
+        <p class="cta-home"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Elige una materia y empieza a practicar: es <b>100% gratis</b>, sin registro.</p>
         <div class="chips" id="chips" role="tablist" aria-label="Filtrar"></div>
       </div>
     </div>
@@ -351,10 +370,14 @@
         <div><b>Servicios de terceros</b><p>Cargan las tipografías desde Google Fonts, lo que envía tu dirección IP a Google. Si las rechazas, se usa la fuente de tu dispositivo.</p></div>
         <span class="tg"><input type="checkbox" id="ckTer" role="switch" aria-label="Servicios de terceros"></span>
       </label>
-      <div class="ck-item off">
+      <div class="ck-item off" id="ckAnaNo">
         <div><b>Analítica y publicidad</b><p>Este sitio no las usa.</p></div>
         <span class="ck-always">No se usan</span>
       </div>
+      <label class="ck-item" id="ckAnaRow" hidden>
+        <div><b>Estadísticas de uso</b><p>Google Analytics 4 cuenta visitas de forma agregada (páginas vistas y materias más usadas) para mejorar el simulador. Envía tu dirección IP a Google. Nunca hay publicidad. Desactivadas salvo que las aceptes.</p></div>
+        <span class="tg"><input type="checkbox" id="ckAna" role="switch" aria-label="Estadísticas de uso"></span>
+      </label>
     </div>
     <div class="row-btns">
       <button class="btn ghost" type="button" id="ckDlgNo">Rechazar todo</button>

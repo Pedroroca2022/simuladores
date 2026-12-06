@@ -31,7 +31,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.7.2';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.8.0';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -69,6 +69,31 @@ function moverDatos(aLocal) {
     } catch {}
   }
 }
+/* ---------- estadísticas (Google Analytics 4): solo con consentimiento explícito ---------- */
+const GA_ID = '';   // ← pon aquí tu ID de medición de GA4 (G-XXXXXXXXXX). Vacío = sin analítica.
+let GA_ON = false;
+function cargarAnalitica(si) {
+  if (!GA_ID || !/^G-[A-Z0-9]{4,12}$/.test(GA_ID)) return;
+  window['ga-disable-' + GA_ID] = !si;
+  if (!si) {   // al retirar el permiso se borran sus cookies
+    document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga/.test(n))
+      .forEach(n => { document.cookie = `${n}=; Max-Age=0; path=/`; document.cookie = `${n}=; Max-Age=0; path=/; domain=.${location.hostname}`; });
+    GA_ON = false; return;
+  }
+  if (GA_ON) return; GA_ON = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', GA_ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+  if (!document.getElementById('gtagjs')) document.head.append(el('script', { id: 'gtagjs', async: '', src: `https://www.googletagmanager.com/gtag/js?id=${GA_ID}` }));
+  medir('page_view');
+}
+function medir(evento, datos = {}) {
+  if (!GA_ON || !window.gtag) return;
+  const ruta = location.hash.replace(/[^#\w-]/g, '').slice(0, 60) || '#inicio';
+  window.gtag('event', evento, { page_title: document.title, page_location: location.origin + location.pathname + ruta, ...datos });
+}
+window.addEventListener('hashchange', () => medir('page_view'));
 function cargarFuentes(si) {
   const id = 'gfonts';
   const ya = document.getElementById(id);
@@ -77,13 +102,14 @@ function cargarFuentes(si) {
       el('link', { id, rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap' }));
   } else if (!si && ya) ya.remove();
 }
-function guardarConsent(funcional, terceros) {
+function guardarConsent(funcional, terceros, analitica = false) {
   const antes = permiteFun();
-  CONSENT = { v: C_VER, funcional: !!funcional, terceros: !!terceros, fecha: new Date().toISOString() };
+  CONSENT = { v: C_VER, funcional: !!funcional, terceros: !!terceros, analitica: !!(analitica && GA_ID), fecha: new Date().toISOString() };
   writeJ(localStorage, C_KEY, CONSENT);
   if (CONSENT.funcional && !antes) moverDatos(true);
   if (!CONSENT.funcional) moverDatos(false);
   cargarFuentes(CONSENT.terceros);
+  cargarAnalitica(CONSENT.analitica);
   $('#ckBar').hidden = true;
 }
 const store = { get() { return readJ(area(), S_KEY, {}); }, set(v) { writeJ(area(), S_KEY, v); } };
@@ -271,7 +297,7 @@ function renderGrid() {
     ]);
     for (const s of mats) {
       const r = prog[s.id]; const ok = pasa(s);
-      const card = el('a', { class: 'card' + (ok ? '' : ' off'), href: `#m-${s.id}`, 'aria-label': `${s.nombre}, ${s.n} preguntas` + (r ? `, mejor nota ${nota(r.best)}` : '') }, [
+      const card = el('a', { class: 'card' + (ok ? '' : ' off'), href: `#m-${s.id}`, title: `${s.nombre}: ${s.n} preguntas` + (r ? `, mejor nota ${nota(r.best)}` : '') }, [
         sIcon(s.id), el('b', { text: s.nombre }),
         el('span', { class: 'n' }, [el('span', { text: `${fmt(s.n)} preg.` }), r ? el('span', { class: 'ring', style: `--p:${Math.min(100, r.best * 10)}`, title: `Mejor nota ${nota(r.best)}/10` }) : null]),
         reciente(s) ? el('span', { class: 'dot-new', title: `+${s.nv || s.x} preguntas nuevas` }) : null
@@ -341,6 +367,7 @@ function answered(q, st) { return q.t === 'r' ? q.izq.some((_, i) => st.sel?.[i]
 function startExam(mode, qs, secs) {
   if (!qs.length) return;
   stopTimer();
+  medir('iniciar_examen', { materia: CUR?.meta?.id || '', modo: mode, preguntas: qs.length });
   EX = { mode, qs, i: 0, st: qs.map(() => ({})), checked: qs.map(() => false), flag: qs.map(() => false), ok: 0, t0: Date.now(), end: secs ? Date.now() + secs * 1000 : 0 };
   const sim = mode === 'simulacro';
   $('#exName').textContent = CUR.meta.nombre;
@@ -508,6 +535,7 @@ function terminar(porTiempo) {
   const sinResp = sim ? S.qs.filter((q, k) => !answered(q, S.st[k])).length : 0;
   const n10 = Math.round(ok / total * 100) / 10;
   const id = CUR.meta.id;
+  medir('terminar_examen', { materia: id, modo: S.mode, nota: n10 });
   const data = store.get(); data.res ||= {};
   const prev = data.res[id] || { best: 0, intentos: 0 };
   data.res[id] = { best: Math.max(prev.best, n10), last: n10, intentos: prev.intentos + 1, fecha: new Date().toLocaleDateString('es-EC') };
@@ -745,17 +773,20 @@ const ckDlg = $('#ckDlg');
 function abrirCookies() {
   $('#ckFun').checked = CONSENT ? CONSENT.funcional : true;
   $('#ckTer').checked = CONSENT ? CONSENT.terceros : true;
+  $('#ckAna').checked = CONSENT ? !!CONSENT.analitica : false;
+  $('#ckAnaRow').hidden = !GA_ID; $('#ckAnaNo').hidden = !!GA_ID;
   if ($('#a11y').open) $('#a11y').close();
   if (!ckDlg.open) ckDlg.showModal();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-ck-open]')) { e.preventDefault(); abrirCookies(); } });
-$('#ckYes').addEventListener('click', () => { guardarConsent(true, true); refrescarTodo(); });
+$('#ckYes').addEventListener('click', () => { guardarConsent(true, true, true); refrescarTodo(); });
 $('#ckNo').addEventListener('click', () => { guardarConsent(false, false); refrescarTodo(); });
 $('#ckDlgNo').addEventListener('click', () => { guardarConsent(false, false); ckDlg.close(); refrescarTodo(); });
-$('#ckSave').addEventListener('click', () => { guardarConsent($('#ckFun').checked, $('#ckTer').checked); ckDlg.close(); refrescarTodo(); });
+$('#ckSave').addEventListener('click', () => { guardarConsent($('#ckFun').checked, $('#ckTer').checked, $('#ckAna').checked); ckDlg.close(); refrescarTodo(); });
 $('#ckClose').addEventListener('click', () => ckDlg.close());
 function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress.hidden) renderProgress(); } }
 cargarFuentes(!!CONSENT?.terceros);
+cargarAnalitica(!!CONSENT?.analitica);
 $('#ckBar').hidden = !!CONSENT;
 
 /* ---------- aviso de actualización ---------- */

@@ -535,3 +535,12 @@ body.focus .toast{bottom:5rem}
 @media (max-width:600px){.enc{right:12px;left:12px;width:auto;bottom:76px}}
 @media (prefers-reduced-motion:reduce){.enc{animation:none}}
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* llamada a la acción de inicio */
+.cta-home{display:flex;align-items:center;gap:.5rem;margin:.35rem 0 .2rem;font-size:.95rem;color:var(--mut)}
+.cta-home .ic{width:1.05em;height:1.05em;color:var(--pri);flex:none}
+.cta-home b{color:var(--pri)}
+/* reservar espacio de la malla antes de cargar (evita saltos de diseño) */
+.malla-wrap{min-height:calc(100dvh - 190px)}
+html.app .malla-wrap{min-height:calc(100dvh - 160px)}
+.malla:empty{min-height:inherit}

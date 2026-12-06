@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /simuladores/
+Disallow: /simuladores/descargas/
+
+Sitemap: https://pedroroca2022.github.io/simuladores/sitemap.xml

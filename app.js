@@ -31,7 +31,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.8.0';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.8.1';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -54,6 +54,7 @@ const S_KEY = 'pr-sim-v1';
 const readJ = (st, k, d) => { try { const v = JSON.parse(st.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch { return d; } };
 const writeJ = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch {} };
 /* ---------- consentimiento de cookies (decide de verdad dónde se guarda todo) ---------- */
+const TITULO = 'Simuladores TI · Banco de preguntas gratis · TI UNEMI';
 const C_KEY = 'pr-sim-consent', C_VER = 1;
 const FUNC_KEYS = ['pr-sim-v1', 'pr-sim-a11y', 'pr-sim-plegados'];
 let CONSENT = (() => { const c = readJ(localStorage, C_KEY, null); return c && c.v === C_VER ? c : null; })();
@@ -254,7 +255,7 @@ function route() {
   stopTimer(); EX = null;
   const h = location.hash.slice(1);
   if (h.startsWith('m-')) { openSubject(h.slice(2)); return; }
-  if (h === 'progreso') { show('progress'); renderProgress(); window.scrollTo(0, 0); return; }
+  if (h === 'progreso') { document.title = 'Mi progreso · Simuladores TI'; show('progress'); renderProgress(); window.scrollTo(0, 0); return; }
   if (LEGAL.includes(h)) {
     show('legal');
     for (const a of document.querySelectorAll('.legal')) a.hidden = a.dataset.doc !== h;
@@ -262,7 +263,7 @@ function route() {
     document.title = `${document.querySelector(`.legal[data-doc="${h}"] h1`).textContent} · Simuladores TI`;
     window.scrollTo(0, 0); return;
   }
-  document.title = 'Pedro Roca · Simuladores';
+  document.title = TITULO;
   show('home'); window.scrollTo(0, 0);
 }
 
@@ -315,6 +316,7 @@ let CUR = null;
 async function openSubject(id) {
   const meta = INDEX.find(s => s.id === id);
   if (!meta || !ID_RE.test(id)) { location.hash = 'inicio'; return; }
+  document.title = `${meta.nombre} · Simuladores TI`;
   show('subject'); window.scrollTo(0, 0);
   $('#subIc').replaceChildren(icon(iconoDe(id), ''));
   $('#subId').className = `subj-id g-${meta.grupo}`;

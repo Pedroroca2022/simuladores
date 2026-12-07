@@ -6,7 +6,7 @@
   const NS = 'simuladores-ti-unemi';
   const API = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
   const GUARDA = 'pr-sim-panel-v2', PREF = 'pr-sim-panel-pref';
-  const LIMITE = 28, VENTANA = 10500, PARALELO = 8;
+  const LIMITE = 3, VENTANA = 1100, PARALELO = 4;   // el servicio admite ~3 consultas por segundo
   const MATERIAS_CADA = 10 * 60 * 1000, AUTO = 60 * 1000;
   const $ = s => document.querySelector(s);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -51,7 +51,10 @@
       const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
       const r = await fetch(API + k, { cache: 'no-store', credentials: 'omit', signal: c.signal }); clearTimeout(t);
       if (r.status === 404) return 0;
-      if (r.status === 429 && intento < 3) { await dormir(3000 * (intento + 1)); return leer(k, intento + 1); }
+      if (r.status === 429 && intento < 6) {   // el servicio dice cuánto esperar
+        let ms = 1100; try { const m = /([\d.]+)\s*ms/.exec((await r.json()).error || ''); if (m) ms = Math.ceil(+m[1]) + 150; } catch {}
+        await dormir(ms); return leer(k, intento + 1);
+      }
       if (!r.ok) return null;
       const j = await r.json(); return Number.isFinite(j.value) ? j.value : 0;
     } catch { return null; }

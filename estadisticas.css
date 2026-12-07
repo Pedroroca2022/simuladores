@@ -1,0 +1,49 @@
+:root{--bg:#f6f8fc;--surf:#fff;--ink:#0f172a;--mut:#475569;--line:#e2e8f0;--pri:#1f4fd1;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--surf:#121a33;--ink:#e5e7eb;--mut:#9ca3af;--line:#25304f;--pri:#6b8cff}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 24px;background:color-mix(in srgb,var(--surf) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:12px}
+.marca img{border-radius:11px}
+.marca b{display:block;font-size:1.1rem}
+.marca span{font-size:.82rem;color:var(--mut)}
+.acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.estado{font-size:.85rem;color:var(--mut)}
+.btn{font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1rem;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;color:var(--pri)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn:focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
+.barra-carga{height:3px;background:transparent}
+.barra-carga div{height:100%;width:0;background:linear-gradient(90deg,#2453F0,#8b5cf6,#ec4899);transition:width .3s}
+body:not(.cargando) .barra-carga div{opacity:0;transition:opacity .6s .4s}
+main{max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.kpi.azul::before{background:#2453F0}.kpi.verde::before{background:#16a34a}.kpi.morado::before{background:#8b5cf6}.kpi.rosa::before{background:#ec4899}
+.kpi span{font-size:.85rem;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-size:2.2rem;letter-spacing:-.03em;margin:.2rem 0}
+.kpi small{font-size:.78rem;color:var(--mut)}
+.tarjeta{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cab h2{font-size:1.02rem}
+.nota{font-size:.8rem;color:var(--mut)}
+.grafico{height:220px;display:grid;grid-template-columns:repeat(30,1fr);gap:5px;align-items:end;border-bottom:1px solid var(--line)}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.col .num{font-size:.68rem;color:var(--mut);font-weight:600}
+.barra{display:block;width:100%;min-height:0;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#6b8cff,#2453F0);transition:height .4s}
+.barra.hoy{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.ejes{display:grid;grid-template-columns:repeat(30,1fr);gap:5px;margin-top:6px}
+.ejes span{font-size:.68rem;color:var(--mut);text-align:center;white-space:nowrap;overflow:visible}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.barras{display:flex;flex-direction:column;gap:10px}
+.fila{display:grid;grid-template-columns:170px 1fr 56px;align-items:center;gap:12px;font-size:.9rem}
+.largas .fila{grid-template-columns:minmax(160px,320px) 1fr 56px}
+.nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pista{height:12px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.pista .b{display:block;height:100%;border-radius:99px;transition:width .4s}
+.val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pie p{font-size:.85rem;color:var(--mut);line-height:1.5}
+.pie p+p{margin-top:8px}
+.pie a{color:var(--pri);font-weight:600}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.dos{grid-template-columns:1fr}.fila,.largas .fila{grid-template-columns:120px 1fr 44px}.grafico{gap:2px}.ejes{gap:2px}.col .num{display:none}}

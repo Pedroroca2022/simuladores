@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de visitas · Simuladores TI</title>
+<link rel="icon" href="icons/favicon.ico">
+<link rel="stylesheet" href="estadisticas.css">
+</head>
+<body>
+<header class="top">
+  <div class="marca"><img src="icons/icon-192.png" alt="Logo de Simuladores TI" width="40" height="40"><div><b>Panel de visitas</b><span>Simuladores TI · solo para el administrador</span></div></div>
+  <div class="acciones">
+    <span class="estado" id="estado">Cargando…</span>
+    <button type="button" id="recargar" class="btn">Actualizar</button>
+    <a class="btn sec" href="./">Ir al simulador</a>
+  </div>
+</header>
+<div class="barra-carga"><div id="progreso"></div></div>
+
+<main>
+  <section class="kpis" aria-label="Resumen">
+    <article class="kpi azul"><span>Visitas totales</span><b id="kTotal">—</b><small>sesiones desde que se activó el contador</small></article>
+    <article class="kpi verde"><span>Hoy</span><b id="kHoy">—</b><small id="kHoyVs">&nbsp;</small></article>
+    <article class="kpi morado"><span>Últimos 7 días</span><b id="k7">—</b><small id="k7prom">&nbsp;</small></article>
+    <article class="kpi rosa"><span>Últimos 30 días</span><b id="k30">—</b><small id="k30prom">&nbsp;</small></article>
+  </section>
+
+  <section class="tarjeta">
+    <div class="cab"><h2>Visitas por día</h2><span class="nota">últimos 30 días</span></div>
+    <div class="grafico" id="grafico" role="img" aria-label="Gráfico de visitas por día"></div>
+    <div class="ejes" id="ejes"></div>
+  </section>
+
+  <div class="dos">
+    <section class="tarjeta">
+      <div class="cab"><h2>¿Desde dónde entran?</h2></div>
+      <div id="plataformas" class="barras"></div>
+    </section>
+    <section class="tarjeta">
+      <div class="cab"><h2>Exámenes</h2></div>
+      <div id="examenes" class="barras"></div>
+    </section>
+  </div>
+
+  <section class="tarjeta">
+    <div class="cab"><h2>Materias más abiertas</h2><span class="nota" id="notaMat">&nbsp;</span></div>
+    <div id="materias" class="barras largas"></div>
+  </section>
+
+  <section class="tarjeta pie">
+    <p><b>Cómo se cuenta:</b> cada visita suma +1 una sola vez por sesión (recargar la página no cuenta doble). No se usan cookies ni datos personales; los navegadores con «no rastrear» no se cuentan. Los datos están en el servicio gratuito Abacus; un contador que pasa 6 meses sin uso se borra solo.</p>
+    <p>Reportes de preguntas, sugerencias y calificaciones: <a href="https://www.jotform.com/inbox/263381317158055" target="_blank" rel="noopener noreferrer">ver en Jotform</a>.</p>
+  </section>
+</main>
+<script src="estadisticas.js"></script>
+</body>
+</html>

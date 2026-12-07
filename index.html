@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://submit.jotform.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://abacus.jasoncameron.dev https://submit.jotform.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
 <meta name="theme-color" content="#ffffff">
@@ -119,6 +119,11 @@
   <section id="v-home" class="view">
     <div class="band slim">
       <div class="wrap">
+        <aside class="aviso-examen" id="avisoExamen" role="note" aria-label="Aviso de exámenes" hidden>
+          <div class="ae-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></div>
+          <div class="ae-tx"><b>Recuerda:</b> los <b>exámenes finales y de recuperación</b> se darán del <b>9 al 12 de diciembre</b>, de <b>08:00 a 17:00</b>. ¡Aprovecha para practicar!</div>
+          <button type="button" class="ae-x" id="avisoExamenX" aria-label="Cerrar aviso"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </aside>
         <div class="home-head">
           <h1 id="hola">Malla curricular</h1>
           <label class="search">
@@ -127,7 +132,7 @@
             <input id="q" type="search" placeholder="Buscar materia" autocomplete="off" maxlength="60">
           </label>
         </div>
-        <p class="cta-home"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>Elige una materia y empieza a practicar: es <b>100% gratis</b>, sin registro.</p>
+        <p class="cta-home"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>Elige una materia y empieza a practicar: es <b>100% gratis</b>, sin registro.</span></p>
         <div class="chips" id="chips" role="tablist" aria-label="Filtrar"></div>
       </div>
     </div>
@@ -238,6 +243,7 @@
             <li><b>Progreso y ajustes:</b> tus notas, intentos, semestres plegados y ajustes de accesibilidad se guardan solo en el almacenamiento local de tu navegador o del teléfono, y únicamente si aceptas las cookies funcionales. Nunca se envían a un servidor nuestro.</li>
             <li><b>Datos técnicos del alojamiento:</b> la versión web está alojada en GitHub Pages. GitHub puede registrar la dirección IP de los visitantes por motivos de seguridad, según su propia declaración de privacidad.</li>
             <li><b>Reportes y sugerencias:</b> si decides reportar una pregunta o enviar una sugerencia, se envía el texto de la pregunta, el motivo, tu comentario, la plataforma y la versión al formulario del autor en Jotform. Es anónimo; el contacto es opcional y solo se usa para responderte.</li>
+            <li><b>Contador de visitas:</b> para saber cuánta gente usa el simulador se suma +1 a contadores anónimos (visitas del día, plataforma, materia abierta y exámenes) en el servicio Abacus. No usa cookies, no guarda tu nombre, tu progreso ni tus respuestas, y no se activa si tu navegador pide «no rastrear».</li>
             <li><b>Tipografías:</b> si aceptas los servicios de terceros, tu navegador descarga las fuentes desde Google Fonts, y Google recibe tu dirección IP para entregarlas.</li>
           </ul>
           <h2>3. Para qué</h2>

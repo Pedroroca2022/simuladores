@@ -31,7 +31,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.8.1';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.0';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -317,6 +317,7 @@ async function openSubject(id) {
   const meta = INDEX.find(s => s.id === id);
   if (!meta || !ID_RE.test(id)) { location.hash = 'inicio'; return; }
   document.title = `${meta.nombre} · Simuladores TI`;
+  contarUnaVez(('m-' + id).slice(0, 64));
   show('subject'); window.scrollTo(0, 0);
   $('#subIc').replaceChildren(icon(iconoDe(id), ''));
   $('#subId').className = `subj-id g-${meta.grupo}`;
@@ -369,6 +370,7 @@ function answered(q, st) { return q.t === 'r' ? q.izq.some((_, i) => st.sel?.[i]
 function startExam(mode, qs, secs) {
   if (!qs.length) return;
   stopTimer();
+  contar('ex-ini-' + mode.slice(0, 20));
   medir('iniciar_examen', { materia: CUR?.meta?.id || '', modo: mode, preguntas: qs.length });
   EX = { mode, qs, i: 0, st: qs.map(() => ({})), checked: qs.map(() => false), flag: qs.map(() => false), ok: 0, t0: Date.now(), end: secs ? Date.now() + secs * 1000 : 0 };
   const sim = mode === 'simulacro';
@@ -537,6 +539,7 @@ function terminar(porTiempo) {
   const sinResp = sim ? S.qs.filter((q, k) => !answered(q, S.st[k])).length : 0;
   const n10 = Math.round(ok / total * 100) / 10;
   const id = CUR.meta.id;
+  contar('ex-fin');
   medir('terminar_examen', { materia: id, modo: S.mode, nota: n10 });
   const data = store.get(); data.res ||= {};
   const prev = data.res[id] || { best: 0, intentos: 0 };
@@ -899,6 +902,39 @@ async function init() {
   route();
   setTimeout(buscarActualizacion, 1500);
   setTimeout(vaciarCola, 4000);
+  setTimeout(contarVisita, 2500);
 }
+/* ---------- contador anónimo de visitas (sin cookies ni datos personales) ----------
+   Usa Abacus (abacus.jasoncameron.dev): solo suma +1 a contadores con nombre fijo.
+   Nunca bloquea la app: si el servicio falla, se ignora en silencio. */
+const CT_NS = 'simuladores-ti-unemi';
+const CT_URL = 'https://abacus.jasoncameron.dev/hit/';
+const CT_OK = () => !(navigator.globalPrivacyControl || navigator.doNotTrack === '1') && !/^(localhost|127\.)/.test(location.hostname) && !location.hostname.endsWith('claudeusercontent.com');
+function contar(clave) {
+  try {
+    if (!CT_OK() || !/^[A-Za-z0-9_.-]{3,64}$/.test(clave)) return;
+    const c = new AbortController(); setTimeout(() => c.abort(), 6000);
+    fetch(CT_URL + CT_NS + '/' + clave, { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal }).catch(() => {});
+  } catch {}
+}
+function contarUnaVez(clave) {   // una vez por sesión (no por recarga)
+  try { const k = 'pr-sim-ct-' + clave; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch {}
+  contar(clave);
+}
+function contarVisita() {
+  const d = new Date(), dia = `d-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  contarUnaVez('visitas'); contarUnaVez(dia);
+  contarUnaVez(APP ? 'p-android' : matchMedia('(display-mode: standalone)').matches ? 'p-escritorio' : (matchMedia('(pointer:coarse)').matches ? 'p-web-movil' : 'p-web-pc'));
+}
+
+/* ---------- aviso de exámenes (se oculta solo después del 12 de diciembre) ---------- */
+(() => {
+  const box = document.getElementById('avisoExamen'); if (!box) return;
+  const FIN = new Date('2026-12-13T00:00:00-05:00');
+  let cerrado = false; try { cerrado = sessionStorage.getItem('pr-sim-aviso-ex') === '1'; } catch {}
+  box.hidden = cerrado || Date.now() >= FIN.getTime();
+  document.getElementById('avisoExamenX').addEventListener('click', () => { box.hidden = true; try { sessionStorage.setItem('pr-sim-aviso-ex', '1'); } catch {} });
+})();
+
 init();
 }

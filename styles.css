@@ -544,3 +544,19 @@ body.focus .toast{bottom:5rem}
 .malla-wrap{min-height:calc(100dvh - 190px)}
 html.app .malla-wrap{min-height:calc(100dvh - 160px)}
 .malla:empty{min-height:inherit}
+
+/* aviso de exámenes en el inicio */
+.aviso-examen{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(90deg,#fff7ed,#fef3c7);border:1px solid #fcd34d;color:#7c2d12;box-shadow:0 10px 24px -18px rgba(180,83,9,.6)}
+.aviso-examen[hidden]{display:none}
+.ae-ic{flex:none;width:42px;height:42px;border-radius:12px;background:#f59e0b;display:grid;place-items:center;color:#fff}
+.ae-ic .ic{width:24px;height:24px}
+.ae-tx{flex:1;font-size:.98rem;line-height:1.45}
+.ae-tx b{color:#9a3412}
+.ae-x{flex:none;width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:#9a3412;display:grid;place-items:center;cursor:pointer}
+.ae-x:hover{background:rgba(245,158,11,.18)}
+.ae-x .ic{width:18px;height:18px}
+:root[data-tema=dark] .aviso-examen{background:linear-gradient(90deg,#3b2410,#3a2a0c);border-color:#b45309;color:#fde68a}
+:root[data-tema=dark] .ae-tx b,:root[data-tema=dark] .ae-x{color:#fcd34d}
+@media (prefers-color-scheme:dark){:root[data-tema=auto] .aviso-examen{background:linear-gradient(90deg,#3b2410,#3a2a0c);border-color:#b45309;color:#fde68a}:root[data-tema=auto] .ae-tx b,:root[data-tema=auto] .ae-x{color:#fcd34d}}
+@media (max-width:600px){.aviso-examen{align-items:flex-start;padding:12px}.ae-ic{width:36px;height:36px}.ae-tx{font-size:.92rem}}

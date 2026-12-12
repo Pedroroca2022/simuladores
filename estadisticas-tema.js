@@ -5,3 +5,5 @@ try {
   if (p.tema) document.documentElement.dataset.tema = p.tema;
   if (p.acento) document.documentElement.dataset.acento = p.acento;
 } catch {}
+/* No permitir que el panel se cargue dentro de otra página (clickjacking). */
+if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch { document.documentElement.hidden = true; } }

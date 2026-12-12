@@ -17,7 +17,7 @@ Solo la versión publicada en https://pedroroca2022.github.io/simuladores/ y el 
 | Código (SAST) | Revisión manual + CodeQL en cada cambio (`.github/workflows/codeql.yml`). Sin `innerHTML`, `eval` ni código dinámico. |
 | Dependencias (SCA) | Sin librerías externas en la web. Dependabot vigila las acciones de GitHub; el panel opcional (npm) dio 0 vulnerabilidades en `npm audit`. |
 | Pruebas (DAST) | Pruebas automatizadas con contenido malicioso (XSS) y verificación de la CSP antes de cada publicación. |
-| Configuración segura | CSP estricta (solo código propio), `object-src`/`frame-src` bloqueados, `no-referrer`, Permissions-Policy, anti-clickjacking, HTTPS obligatorio. |
+| Configuración segura | CSP estricta (solo código propio, sin dominios de terceros que permitan ejecutar scripts), Trusted Types obligatorio (bloquea la inyección de HTML/JS en el DOM), `object-src`/`frame-src` bloqueados, `no-referrer`, Permissions-Policy, anti-clickjacking, HTTPS obligatorio. |
 | Datos | Sin cuentas ni servidores propios: el progreso vive en el dispositivo. Almacenamiento según consentimiento de cookies. |
 | Reportes | Datos limpiados (caracteres de control y fórmulas de Excel neutralizadas), límites por día, campo trampa anti-bots. |
 | App Android | WebView sin acceso a archivos/contenido/ubicación, Safe Browsing, solo HTTPS con certificados del sistema, enlaces `intent:`/`file:` bloqueados, puente de impresión limitado a la página propia, sin copia de seguridad en la nube, `taskAffinity` vacío (anti-StrandHogg), descargas sin redirecciones, con límite de tamaño y escritura atómica. |

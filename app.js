@@ -10,6 +10,20 @@ const $ = s => document.querySelector(s);
 if (location.hostname.endsWith('github.io') && window.top !== window.self) {
   try { window.top.location.replace(location.href); } catch { document.documentElement.hidden = true; }
 }
+/* ---------- Trusted Types: bloquea la inyección de código en el DOM (defensa contra XSS) ---------- */
+const TT = (() => {
+  try {
+    return window.trustedTypes?.createPolicy('simuladores', {
+      createScriptURL: u => {
+        const url = new URL(u, location.href);
+        if (url.origin === location.origin && /\/sw\.js$/.test(url.pathname)) return url.href;
+        if (url.origin === 'https://www.googletagmanager.com' && url.pathname === '/gtag/js') return url.href;
+        throw new TypeError('URL de script no permitida');
+      },
+    }) || null;
+  } catch { return null; }
+})();
+const urlScript = u => (TT ? TT.createScriptURL(u) : u);
 const el = (tag, props = {}, kids = []) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -31,7 +45,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.0';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.1';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -71,7 +85,8 @@ function moverDatos(aLocal) {
   }
 }
 /* ---------- estadísticas (Google Analytics 4): solo con consentimiento explícito ---------- */
-const GA_ID = '';   // ← pon aquí tu ID de medición de GA4 (G-XXXXXXXXXX). Vacío = sin analítica.
+const GA_ID = '';   // ← ID de GA4 (G-XXXXXXXXXX). Vacío = sin analítica. Al activarlo, añade en la CSP de index.html:
+                    //   script-src https://www.googletagmanager.com · connect-src/img-src https://*.google-analytics.com https://*.analytics.google.com
 let GA_ON = false;
 function cargarAnalitica(si) {
   if (!GA_ID || !/^G-[A-Z0-9]{4,12}$/.test(GA_ID)) return;
@@ -86,7 +101,7 @@ function cargarAnalitica(si) {
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
   window.gtag('config', GA_ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
-  if (!document.getElementById('gtagjs')) document.head.append(el('script', { id: 'gtagjs', async: '', src: `https://www.googletagmanager.com/gtag/js?id=${GA_ID}` }));
+  if (!document.getElementById('gtagjs')) { const sc = document.createElement('script'); sc.id = 'gtagjs'; sc.async = true; sc.src = urlScript(`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`); document.head.append(sc); }
   medir('page_view');
 }
 function medir(evento, datos = {}) {
@@ -882,7 +897,7 @@ let instalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (!APP) $('#installBtn').hidden = false; });
 window.addEventListener('appinstalled', () => { instalar = null; $('#installBtn').hidden = true; });
 $('#installBtn').addEventListener('click', async () => { if (!instalar) return; instalar.prompt(); try { await instalar.userChoice; } catch {} instalar = null; $('#installBtn').hidden = true; });
-if (!APP && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {} }
+if (!APP && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register(urlScript('sw.js')).catch(() => {}); } catch {} }
 
 /* ---------- arranque ---------- */
 async function init() {

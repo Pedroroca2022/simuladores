@@ -30,8 +30,8 @@
   });
 
   /* ---------- almacén: lo guardado se muestra al instante ---------- */
-  let db = { v: {}, t: {} };
-  try { const g = JSON.parse(localStorage.getItem(GUARDA) || 'null'); if (g && g.v) db = g; } catch {}
+  let db = { v: Object.create(null), t: Object.create(null), matT: 0 };
+  try { const g = JSON.parse(localStorage.getItem(GUARDA) || 'null'); if (g && g.v && typeof g.v === 'object') { for (const [k, v] of Object.entries(g.v)) if (/^[A-Za-z0-9_.-]{1,64}$/.test(k) && Number.isFinite(v) && v >= 0) db.v[k] = v; for (const [k, t] of Object.entries(g.t || {})) if (db.v[k] != null && Number.isFinite(t)) db.t[k] = t; db.matT = Number.isFinite(g.matT) ? g.matT : 0; } } catch {}
   const persistir = () => { try { localStorage.setItem(GUARDA, JSON.stringify(db)); } catch {} };
   const val = k => db.v[k];
 
@@ -56,7 +56,7 @@
         await dormir(ms); return leer(k, intento + 1);
       }
       if (!r.ok) return null;
-      const j = await r.json(); return Number.isFinite(j.value) ? j.value : 0;
+      const j = await r.json(); const v = Number(j && j.value); return Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e9) : 0;   // solo enteros válidos
     } catch { return null; }
   }
   let fallos = 0;

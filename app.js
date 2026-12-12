@@ -45,7 +45,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.2';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.3';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -982,3 +982,55 @@ function mostrarVisitas(total, hoy) {
 
 init();
 }
+
+/* ---------- Calculadora de recuperación ---------- */
+(() => {
+  const $ = s => document.querySelector(s);
+  const dlg = $('#calcDlg'); if (!dlg) return;
+  const inp = $('#calcIn'), sl = $('#calcSl'), err = $('#calcErr'), arc = $('#calcArc'), num = $('#calcNum'),
+    tag = $('#calcTag'), msg = $('#calcMsg'), op = $('#calcOp'), C = 314.16;
+  const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '')).replace('.', ',');
+  const pintar = (nivel, txt, lleno) => {
+    dlg.dataset.nivel = nivel; tag.textContent = txt;
+    arc.setAttribute('stroke-dashoffset', String(C * (1 - Math.min(1, Math.max(0, lleno)))));
+  };
+  function calcular(v) {
+    const r = Math.round((140 - v) * 100) / 100;
+    if (v >= 70) {
+      num.textContent = '✓'; pintar('ok', 'Aprobado', 1);
+      msg.textContent = 'Ya aprobaste: no necesitas ir a recuperación.'; op.textContent = `${fmt(v)} ≥ 70`; return;
+    }
+    if (r > 100) {
+      num.textContent = fmt(r); pintar('no', 'No alcanza', 1);
+      msg.textContent = `Necesitarías ${fmt(r)}, más de 100. Con esta nota la recuperación no alcanza.`;
+      op.textContent = `(${fmt(v)} + 100) ÷ 2 = ${fmt(Math.round((v + 100) / 2 * 100) / 100)}`; return;
+    }
+    num.textContent = fmt(r);
+    if (r >= 90) pintar('alto', 'Exigente', r / 100);
+    else if (r >= 80) pintar('medio', 'Medio', r / 100);
+    else pintar('bajo', 'Alcanzable', r / 100);
+    msg.textContent = `Necesitas sacar ${fmt(r)} en la recuperación.`;
+    op.textContent = `(${fmt(v)} + ${fmt(r)}) ÷ 2 = 70`;
+  }
+  function desdeCampo() {
+    const raw = inp.value.trim().replace(',', '.'), v = Number(raw);
+    if (raw === '') { err.textContent = 'Escribe tu nota actual.'; return; }
+    if (Number.isNaN(v) || v < 0 || v > 100) { err.textContent = 'La nota debe estar entre 0 y 100.'; return; }
+    err.textContent = ''; sl.value = String(Math.round(v)); calcular(v);
+  }
+  inp.addEventListener('input', desdeCampo);
+  sl.addEventListener('input', () => { inp.value = sl.value; err.textContent = ''; calcular(Number(sl.value)); });
+  const keys = $('#calcKeys');
+  [40, 45, 50, 55, 60, 65].forEach(n => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'calc-k'; b.textContent = String(n);
+    b.setAttribute('aria-label', `Nota actual ${n}`);
+    b.addEventListener('click', () => { inp.value = String(n); desdeCampo(); });
+    keys.appendChild(b);
+  });
+  document.querySelectorAll('[data-calc-open]').forEach(b => b.addEventListener('click', () => {
+    desdeCampo(); dlg.showModal(); setTimeout(() => inp.focus(), 50);
+  }));
+  $('#calcClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  calcular(60);
+})();

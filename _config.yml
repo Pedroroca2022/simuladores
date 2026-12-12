@@ -1,0 +1,2 @@
+include: [".well-known"]
+exclude: ["android", "scripts", "node_modules", "package.json", "package-lock.json"]

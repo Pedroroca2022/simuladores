@@ -636,7 +636,7 @@ html.navidad .top::after{content:"";position:absolute;left:0;right:0;bottom:-6px
 :root[data-tema=light] .copo,:root:not([data-tema]) .copo{color:#bcd3f5;text-shadow:none}
 @keyframes caer{to{transform:translate(var(--x,20px),110vh) rotate(360deg)}}
 body.focus .nieve,body.focus .navidad-cielo{display:none}
-@media (prefers-reduced-motion:reduce){.navidad-cielo,.nieve{display:none}html.navidad .top::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.nieve{display:none}html.navidad .top::after{animation:none}html.nav-suave .navidad-cielo .trineo{animation:vuelo 12s cubic-bezier(.45,.05,.55,.95) .6s 1 forwards!important}html.nav-suave .trineo .renos,html.nav-suave .trineo .r2,html.nav-suave .trineo .pata{animation:none}}
 :root[data-quieto] .navidad-cielo,:root[data-quieto] .nieve{display:none}
 :root[data-quieto].navidad .top::after{animation:none}
 @media print{.navidad-cielo,.nieve,.gorro{display:none!important}}

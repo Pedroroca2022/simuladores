@@ -47,7 +47,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.6';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.7';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -1081,11 +1081,12 @@ init();
   if (!((m === 11) || (m === 0 && dia <= 6))) return;
   const raiz = document.documentElement; raiz.classList.add('navidad');
   const gorro = document.querySelector('.gorro'); if (gorro) gorro.removeAttribute('hidden');   // en SVG .hidden no existe
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || raiz.hasAttribute('data-quieto');
-  if (quieto) return;
+  if (raiz.hasAttribute('data-quieto')) return;   // la opción "Reducir animaciones" de la app lo apaga todo
+  const sistemaQuieto = matchMedia('(prefers-reduced-motion: reduce)').matches;   // con animaciones del sistema apagadas: solo el trineo, sin nieve
+  if (sistemaQuieto) raiz.classList.add('nav-suave');
   // nieve suave (pocos copos para no distraer ni gastar batería)
   const nieve = document.getElementById('navNieve');
-  if (nieve) {
+  if (nieve && !sistemaQuieto) {
     const n = matchMedia('(max-width: 600px)').matches ? 14 : 26;
     for (let i = 0; i < n; i++) {
       const c = document.createElement('span'); c.className = 'copo'; c.textContent = '❄';

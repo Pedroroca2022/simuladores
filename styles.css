@@ -612,3 +612,31 @@ html.app .malla-wrap{min-height:calc(100dvh - 160px)}
 @media (max-width:480px){.calc-res{justify-content:center;text-align:center}.calc-tag{justify-self:center}.calc-ring{width:7.5rem;height:7.5rem}}
 @media (prefers-reduced-motion:reduce){.cr-fg,.calc-q{transition:none}}
 :root[data-quieto] .cr-fg,:root[data-quieto] .calc-q{transition:none}
+
+/* ---------- Navidad (activo del 1 de diciembre al 6 de enero) ---------- */
+.h-m{position:relative;display:inline-block}
+.gorro{position:absolute;width:1.25em;height:1.1em;left:-.12em;top:-.74em;transform:rotate(-12deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));pointer-events:none}
+
+html.navidad .top{border-bottom:0}
+html.navidad .top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:8px;pointer-events:none;
+  background:radial-gradient(circle,#ef4444 0 3px,transparent 3.5px) 0 0/48px 8px repeat-x,radial-gradient(circle,#22c55e 0 3px,transparent 3.5px) 12px 0/48px 8px repeat-x,radial-gradient(circle,#facc15 0 3px,transparent 3.5px) 24px 0/48px 8px repeat-x,radial-gradient(circle,#3b82f6 0 3px,transparent 3.5px) 36px 0/48px 8px repeat-x;
+  animation:luces 1.6s steps(2) infinite}
+@keyframes luces{50%{filter:brightness(1.6) saturate(1.3)}}
+.navidad-cielo{position:fixed;inset:0 0 auto 0;height:9rem;z-index:30;pointer-events:none;overflow:hidden}
+.trineo{position:absolute;top:3.6rem;right:0;width:min(30rem,70vw);height:auto;transform:translateX(110%);animation:vuelo 9s cubic-bezier(.45,.05,.55,.95) .6s 1 forwards}
+@keyframes vuelo{0%{transform:translate(110%,30px) rotate(4deg)}25%{transform:translate(-25vw,-6px) rotate(-2deg)}50%{transform:translate(-55vw,14px) rotate(3deg)}75%{transform:translate(-80vw,-8px) rotate(-2deg)}100%{transform:translate(-115vw,-30px) rotate(6deg)}}
+.trineo .renos{animation:galope .45s ease-in-out infinite alternate}
+.trineo .r2{animation:galope2 .45s ease-in-out infinite alternate}
+@keyframes galope{to{transform:translateY(-4px)}}
+@keyframes galope2{to{transform:translateY(-6px)}}
+.trineo .pata{transform-box:fill-box;transform-origin:top;animation:patas .3s ease-in-out infinite alternate}
+@keyframes patas{to{transform:scaleY(.75) skewX(-10deg)}}
+.nieve{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.copo{position:absolute;top:-2rem;color:#fff;text-shadow:0 0 3px rgba(120,150,200,.8);font-size:var(--t,14px);opacity:.85;animation:caer var(--d,12s) linear var(--r,0s) infinite}
+:root[data-tema=light] .copo,:root:not([data-tema]) .copo{color:#bcd3f5;text-shadow:none}
+@keyframes caer{to{transform:translate(var(--x,20px),110vh) rotate(360deg)}}
+body.focus .nieve,body.focus .navidad-cielo{display:none}
+@media (prefers-reduced-motion:reduce){.navidad-cielo,.nieve{display:none}html.navidad .top::after{animation:none}}
+:root[data-quieto] .navidad-cielo,:root[data-quieto] .nieve{display:none}
+:root[data-quieto].navidad .top::after{animation:none}
+@media print{.navidad-cielo,.nieve,.gorro{display:none!important}}

@@ -47,7 +47,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.5';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.6';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -1073,4 +1073,36 @@ init();
   $('#calcClose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   calcular(60);
+})();
+
+/* ---------- Navidad: gorrito, luces, nieve y trineo (1 dic – 6 ene) ---------- */
+(() => {
+  const d = new Date(), m = d.getMonth(), dia = d.getDate();
+  if (!((m === 11) || (m === 0 && dia <= 6))) return;
+  const raiz = document.documentElement; raiz.classList.add('navidad');
+  const gorro = document.querySelector('.gorro'); if (gorro) gorro.removeAttribute('hidden');   // en SVG .hidden no existe
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || raiz.hasAttribute('data-quieto');
+  if (quieto) return;
+  // nieve suave (pocos copos para no distraer ni gastar batería)
+  const nieve = document.getElementById('navNieve');
+  if (nieve) {
+    const n = matchMedia('(max-width: 600px)').matches ? 14 : 26;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('span'); c.className = 'copo'; c.textContent = '❄';
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.setProperty('--t', `${8 + Math.random() * 12}px`);
+      c.style.setProperty('--d', `${10 + Math.random() * 12}s`);
+      c.style.setProperty('--r', `${-Math.random() * 20}s`);
+      c.style.setProperty('--x', `${-40 + Math.random() * 80}px`);
+      nieve.appendChild(c);
+    }
+    nieve.hidden = false;
+  }
+  // trineo: una vez por sesión, al entrar
+  let visto = false; try { visto = sessionStorage.getItem('pr-sim-trineo') === '1'; sessionStorage.setItem('pr-sim-trineo', '1'); } catch {}
+  const cielo = document.getElementById('navCielo');
+  if (cielo && !visto) {
+    cielo.hidden = false;
+    cielo.querySelector('.trineo').addEventListener('animationend', e => { if (e.animationName === 'vuelo') cielo.remove(); });
+  } else if (cielo) cielo.remove();
 })();

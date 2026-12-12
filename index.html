@@ -1,25 +1,474 @@
 <!DOCTYPE html>
-<html lang="es" data-mantenimiento="1">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://abacus.jasoncameron.dev https://submit.jotform.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types simuladores">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#2453F0">
-<title>En actualización · Simuladores TI</title>
-<link rel="icon" href="icons/favicon.ico">
-<link rel="stylesheet" href="mantenimiento.css">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Simuladores TI: banco de preguntas 100% gratis para practicar las materias de Tecnologías de la Información de la UNEMI. Modo práctica, simulacro y repaso, en web, computadora y Android.">
+<title>Simuladores TI · Banco de preguntas gratis · TI UNEMI</title>
+<link rel="canonical" href="https://pedroroca2022.github.io/simuladores/">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Pedro Antonio Roca Alvarez">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_EC">
+<meta property="og:site_name" content="Simuladores TI">
+<meta property="og:title" content="Simuladores TI · Banco de preguntas gratis">
+<meta property="og:description" content="Practica las materias de TI de la UNEMI con simulacros, práctica y repaso. 100% gratis para todos, sin registro.">
+<meta property="og:url" content="https://pedroroca2022.github.io/simuladores/">
+<meta property="og:image" content="https://pedroroca2022.github.io/simuladores/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simuladores TI: banco de preguntas gratis para la carrera de TI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simuladores TI · Banco de preguntas gratis">
+<meta name="twitter:description" content="Practica las materias de TI de la UNEMI con simulacros, práctica y repaso. 100% gratis para todos.">
+<meta name="twitter:image" content="https://pedroroca2022.github.io/simuladores/icons/og-image.png">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Las fuentes de Google Fonts solo se cargan si la persona acepta "Servicios de terceros" (ver app.js) -->
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="caja" role="status" aria-live="polite">
-  <div class="logo"><img src="icons/icon-192.png" alt="Logo de Simuladores TI" width="96" height="96"><span class="anillo" aria-hidden="true"></span></div>
-  <h1>Estamos en actualización</h1>
-  <p class="sub">Estamos mejorando la seguridad del simulador. <b>No tardamos más de 10 minutos.</b></p>
-  <div class="barra" aria-hidden="true"><i></i></div>
-  <p class="estado" id="estado">Esta página se recargará sola cuando terminemos.</p>
-  <p class="nota">Tu progreso está a salvo en tu dispositivo. <span class="gratis">100% gratis para todos</span></p>
+<!-- Íconos (trazo 1.75, estilo lineal) -->
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-a11y" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.2" r="1.3"/><path d="M7.5 9.8 12 11l4.5-1.2M12 11v3.2l-2.3 4M12 14.2l2.3 4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z"/><path d="M8.5 9.5h.01M9 15h.01M14 14h.01M12 11.5h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15ZM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V5h10v2M9 5v14M7 19h4M14 13v-2h7v2M17.5 11v8M16 19h3"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor"/></symbol>
+    <symbol id="i-warm" viewBox="0 0 24 24"><path d="M12 3c3 3.5 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2-5.5 5-9Z"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <!-- materias -->
+    <symbol id="s-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2.5h14V17M12 12v2.5"/></symbol>
+    <symbol id="s-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="s-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+    <symbol id="s-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="s-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="s-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></symbol>
+    <symbol id="s-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></symbol>
+    <symbol id="s-book" viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2V5ZM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8V5Z"/></symbol>
+    <symbol id="s-math" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h.01M12 18h.01"/></symbol>
+    <symbol id="s-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="s-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="s-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+    <symbol id="s-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="s-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2s-1-1.6-1-2.6 1-1.4 2-1.4h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+    <symbol id="s-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M7 8l3 3-3 3M12 14h4"/></symbol>
+    <symbol id="s-forensic" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m21 21-6.7-6.7M8 10h4M10 8v4"/></symbol>
+    <symbol id="s-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="s-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></symbol>
+    <symbol id="s-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M4 7l-3 7a3 3 0 0 0 6 0L4 7ZM20 7l-3 7a3 3 0 0 0 6 0l-3-7"/></symbol>
+    <symbol id="s-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="s-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+    <symbol id="s-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19A2 2 0 0 0 6.3 22h11.4a2 2 0 0 0 1.8-3L14 9V3M7 15h10"/></symbol>
+    <symbol id="s-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <nav class="nav main-nav" aria-label="Principal">
+      <a href="#inicio" aria-label="Malla"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Malla</span></a>
+      <a href="#progreso" aria-label="Progreso"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Progreso</span></a>
+    </nav>
+    <button class="icon-btn install-btn" id="installBtn" type="button" aria-label="Instalar la app en este equipo" title="Instalar como aplicación" hidden><svg class="ic"><use href="#i-download"/></svg></button>
+    <button class="icon-btn fs-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa (modo concentración)"><svg class="ic"><use href="#i-max"/></svg></button>
+    <button class="icon-btn" id="a11yBtn" type="button" aria-haspopup="dialog" aria-label="Accesibilidad y apariencia" title="Accesibilidad y apariencia"><svg class="ic"><use href="#i-a11y"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- MALLA -->
+  <section id="v-home" class="view">
+    <div class="band slim">
+      <div class="wrap">
+        <aside class="aviso-examen" id="avisoExamen" role="note" aria-label="Aviso de exámenes" hidden>
+          <div class="ae-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></div>
+          <div class="ae-tx"><b>Recuerda:</b> los <b>exámenes finales y de recuperación</b> se darán del <b>9 al 12 de diciembre</b>, de <b>08:00 a 17:00</b>. ¡Aprovecha para practicar!</div>
+          <button type="button" class="ae-x" id="avisoExamenX" aria-label="Cerrar aviso"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </aside>
+        <div class="home-head">
+          <h1 id="hola">Malla curricular</h1>
+          <label class="search">
+            <span class="sr">Buscar materia</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="q" type="search" placeholder="Buscar materia" autocomplete="off" maxlength="60">
+          </label>
+        </div>
+        <p class="cta-home"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg><span>Elige una materia y empieza a practicar: es <b>100% gratis</b>, sin registro.</span></p>
+        <div class="chips" id="chips" role="tablist" aria-label="Filtrar"></div>
+      </div>
+    </div>
+    <div class="malla-wrap">
+      <div id="grid" class="malla" aria-live="polite"></div>
+    </div>
+    <p class="sr" id="sMat"></p><p class="sr" id="sPreg"></p><p class="sr" id="sHechos"></p>
+  </section>
+
+  <!-- MATERIA -->
+  <section id="v-subject" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap narrow">
+        <a class="back" href="#inicio"><svg class="ic"><use href="#i-left"/></svg>Malla</a>
+        <div class="subj-id" id="subId">
+          <span class="s-ic big" id="subIc" aria-hidden="true"><svg><use href="#s-book"/></svg></span>
+          <div>
+            <p class="kicker" id="subSem"></p>
+            <h1 id="subName"></h1>
+            <p class="meta" id="subMeta"></p>
+          </div>
+        </div>
+        <div class="modes">
+          <button class="mode" data-mode="practica"><span class="m-ic"><svg class="ic"><use href="#i-pen"/></svg></span><b>Práctica</b><span>Retroalimentación inmediata</span></button>
+          <button class="mode" data-mode="simulacro"><span class="m-ic"><svg class="ic"><use href="#i-timer"/></svg></span><b>Simulacro</b><span>Cronometrado, como el examen</span></button>
+          <button class="mode" data-mode="repaso"><span class="m-ic"><svg class="ic"><use href="#i-book"/></svg></span><b>Repaso</b><span>Pregunta y respuesta correcta</span></button>
+          <button class="mode mode-new" data-mode="nuevas" id="modeNuevas" hidden><span class="m-ic"><svg class="ic"><use href="#i-spark"/></svg></span><b>Nuevas</b><span id="modeNuevasN">Agregadas recientemente</span></button>
+        </div>
+        <form class="cfg" id="cfg" hidden>
+          <label>Preguntas <select id="cfgN"></select></label>
+          <label>Tiempo <select id="cfgT"><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></label>
+          <button class="btn primary" type="submit">Iniciar simulacro</button>
+        </form>
+      </div>
+    </div>
+    <div class="band slim">
+      <div class="wrap narrow" id="stage"></div>
+    </div>
+  </section>
+
+  <!-- EXAMEN (modo concentración) -->
+  <section id="v-exam" class="exam" hidden aria-label="Simulador">
+    <header class="ex-bar">
+      <button class="icon-btn" id="exClose" type="button" aria-label="Salir del simulador" title="Salir"><svg class="ic"><use href="#i-x"/></svg></button>
+      <div class="ex-title"><b id="exName"></b><small id="exMode"></small></div>
+      <div class="ex-prog" aria-hidden="true"><i id="exProg"></i></div>
+      <span class="ex-count" id="exCount"></span>
+      <span class="ex-timer" id="timer" hidden><svg class="ic"><use href="#i-clock"/></svg><span id="timerT">00:00</span></span>
+      <button class="icon-btn" id="exNavBtn" type="button" aria-label="Ver todas las preguntas" title="Preguntas"><svg class="ic"><use href="#i-grid"/></svg></button>
+      <button class="icon-btn fs-btn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg class="ic"><use href="#i-max"/></svg></button>
+      <button class="icon-btn" id="a11yBtn2" type="button" aria-label="Accesibilidad y apariencia" title="Accesibilidad"><svg class="ic"><use href="#i-a11y"/></svg></button>
+    </header>
+    <div class="ex-body">
+      <article class="ex-card" id="exCard" aria-live="polite"></article>
+      <aside class="ex-nav" id="exNav" aria-label="Navegador de preguntas">
+        <div class="nav-head"><b>Preguntas</b><button class="icon-btn sm" id="exNavClose" type="button" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div class="nav-grid" id="navGrid"></div>
+        <ul class="legend">
+          <li><i class="lg cur"></i>Actual</li><li><i class="lg ans"></i>Respondida</li><li><i class="lg flg"></i>Marcada</li><li><i class="lg"></i>Sin responder</li>
+        </ul>
+        <p class="keys"><svg class="ic"><use href="#i-keyboard"/></svg><span><kbd>A</kbd>–<kbd>E</kbd> elegir · <kbd>←</kbd><kbd>→</kbd> moverse · <kbd>Enter</kbd> comprobar · <kbd>M</kbd> marcar</span></p>
+        <button class="btn ghost wide" id="exFinish" type="button">Finalizar y calificar</button>
+      </aside>
+    </div>
+    <footer class="ex-foot">
+      <button class="btn ghost" id="exPrev" type="button"><svg class="ic"><use href="#i-left"/></svg><span>Anterior</span></button>
+      <button class="btn flagb" id="exFlag" type="button" aria-pressed="false"><svg class="ic"><use href="#i-flag"/></svg><span>Marcar</span></button>
+      <button class="btn check" id="exCheck" type="button"><svg class="ic"><use href="#i-check"/></svg><span>Comprobar</span></button>
+      <button class="btn primary" id="exMain" type="button"><span>Siguiente</span><svg class="ic"><use href="#i-right"/></svg></button>
+    </footer>
+  </section>
+
+  <!-- PROGRESO -->
+  <section id="v-progress" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap narrow">
+        <p class="kicker" id="progWho">Tu avance</p>
+        <h1>Mi progreso</h1>
+        <p class="note" id="progNote">Resultados guardados en este navegador.</p>
+        <div id="progList"></div>
+        <button class="btn ghost" id="resetProg" type="button">Borrar mi progreso</button>
+        <p class="note" id="resetNote" hidden>Pulsa otra vez para confirmar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGAL -->
+  <section id="v-legal" class="view" hidden>
+    <div class="band slim">
+      <div class="wrap narrow">
+        <a class="back" href="#inicio"><svg class="ic"><use href="#i-left"/></svg>Malla</a>
+        <nav class="legal-tabs" aria-label="Documentos legales">
+          <a href="#privacidad" data-doc="privacidad"><svg class="ic"><use href="#i-lock"/></svg>Privacidad</a>
+          <a href="#terminos" data-doc="terminos"><svg class="ic"><use href="#i-doc"/></svg>Términos de uso</a>
+          <a href="#cookies" data-doc="cookies"><svg class="ic"><use href="#i-cookie"/></svg>Cookies</a>
+          <a href="#seguridad" data-doc="seguridad"><svg class="ic"><use href="#i-shield"/></svg>Seguridad</a>
+        </nav>
+
+        <article class="legal" data-doc="privacidad">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Política de privacidad</h1>
+          <p class="lead">En resumen: no pedimos cuentas, no recogemos tus datos y no te rastreamos. Lo que guardas se queda en tu dispositivo.</p>
+          <h2>1. Responsable</h2>
+          <p>Este sitio y la app <b>Simuladores TI</b> son mantenidos por Pedro Antonio Roca Alvarez (Guayaquil, Ecuador) como herramienta de estudio gratuita. Para cualquier consulta sobre privacidad, escribe en la sección de reportes del repositorio público: <a href="https://github.com/Pedroroca2022/simuladores/issues" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores/issues</a>.</p>
+          <h2>2. Qué datos tratamos</h2>
+          <ul>
+            <li><b>No hay registro ni inicio de sesión.</b> No pedimos nombre, correo, cédula ni contraseña.</li>
+            <li><b>Progreso y ajustes:</b> tus notas, intentos, semestres plegados y ajustes de accesibilidad se guardan solo en el almacenamiento local de tu navegador o del teléfono, y únicamente si aceptas las cookies funcionales. Nunca se envían a un servidor nuestro.</li>
+            <li><b>Datos técnicos del alojamiento:</b> la versión web está alojada en GitHub Pages. GitHub puede registrar la dirección IP de los visitantes por motivos de seguridad, según su propia declaración de privacidad.</li>
+            <li><b>Reportes y sugerencias:</b> si decides reportar una pregunta o enviar una sugerencia, se envía el texto de la pregunta, el motivo, tu comentario, la plataforma y la versión al formulario del autor en Jotform. Es anónimo; el contacto es opcional y solo se usa para responderte.</li>
+            <li><b>Contador de visitas:</b> para saber cuánta gente usa el simulador se suma +1 a contadores anónimos (visitas del día, plataforma, materia abierta y exámenes) en el servicio Abacus. No usa cookies, no guarda tu nombre, tu progreso ni tus respuestas, y no se activa si tu navegador pide «no rastrear».</li>
+            <li><b>Tipografías:</b> si aceptas los servicios de terceros, tu navegador descarga las fuentes desde Google Fonts, y Google recibe tu dirección IP para entregarlas.</li>
+          </ul>
+          <h2>3. Para qué</h2>
+          <p>Solo para que el simulador funcione y recuerde tu avance. No hacemos perfiles, no mostramos publicidad, no vendemos ni compartimos datos con nadie.</p>
+          <h2>4. Base legal y tus derechos</h2>
+          <p>Aplicamos la Ley Orgánica de Protección de Datos Personales del Ecuador (Registro Oficial Suplemento 459, 26 de mayo de 2021) y su Reglamento. El almacenamiento funcional y los servicios de terceros se basan en tu consentimiento, que puedes retirar en cualquier momento desde «Preferencias de cookies». Como los datos están en tu dispositivo, tú mismo puedes consultarlos, rectificarlos o eliminarlos: usa «Borrar mi progreso» en la sección Progreso o borra los datos del sitio en tu navegador.</p>
+          <h2>5. Menores de edad</h2>
+          <p>El sitio está pensado para estudiantes universitarios. Como no recoge datos personales, puede usarse sin crear cuentas.</p>
+          <h2>6. Cambios</h2>
+          <p>Si esta política cambia, se actualizará la fecha de vigencia de arriba.</p>
+        </article>
+
+        <article class="legal" data-doc="terminos">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Términos de uso</h1>
+          <p class="lead">Software libre y gratuito para la comunidad estudiantil. Prohibido venderlo o usarlo para cobrar.</p>
+          <h2>1. Qué es este software</h2>
+          <p><b>Simuladores TI</b> es un simulador y banco de preguntas basado en los cuestionarios de las diferentes asignaturas de la carrera de Tecnologías de la Información. Permite practicar con corrección inmediata, rendir simulacros cronometrados y repasar las respuestas.</p>
+          <h2>2. Gratuito, libre y de código abierto</h2>
+          <p>El software es gratuito y se distribuye libremente para la comunidad. Su código fuente es abierto y está publicado en <a href="https://github.com/Pedroroca2022/simuladores" rel="noopener noreferrer" target="_blank">github.com/Pedroroca2022/simuladores</a> bajo la licencia <b>Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)</b>. Puedes usarlo, copiarlo, estudiarlo, mejorarlo y compartirlo, siempre que des crédito al autor, no lo uses con fines comerciales y compartas tus cambios bajo la misma licencia.</p>
+          <h2>3. Usos prohibidos</h2>
+          <p>Queda expresamente prohibido, y se rechaza de forma permanente, cualquier uso comercial del software o de su contenido, en particular:</p>
+          <ul>
+            <li>Vender, revender, alquilar o comercializar el software, la app, el banco de preguntas o copias modificadas.</li>
+            <li>Cobrar por dar acceso, por instalarlo o por enviar el APK o las preguntas.</li>
+            <li>Incluir pagos, suscripciones, donaciones obligatorias, publicidad o cualquier forma de cobro dentro del software o de versiones derivadas.</li>
+            <li>Usarlo para ofrecer servicios pagados de deberes, tareas, exámenes, cuestionarios o asesorías, o como parte de cualquier otro negocio.</li>
+            <li>Presentarlo como producto propio o quitar el crédito y esta licencia.</li>
+          </ul>
+          <p>Si encuentras a alguien vendiendo o cobrando por este software, repórtalo en el repositorio.</p>
+          <h2>4. Uso académico responsable</h2>
+          <p>Es una herramienta de estudio para prepararte. No es un sitio oficial de la Universidad Estatal de Milagro (UNEMI) ni está afiliado a ella. Úsalo de acuerdo con el reglamento de tu institución; no está permitido usarlo para cometer fraude académico.</p>
+          <h2>5. Exactitud del contenido</h2>
+          <p>Las preguntas se recopilan de cuestionarios de estudio y algunas se generan o revisan con inteligencia artificial. Pueden contener errores. Verifica con tus materiales oficiales; el uso del simulador no garantiza ninguna calificación.</p>
+          <h2>6. Sin garantía</h2>
+          <p>El software se ofrece «tal cual», sin garantías de ningún tipo. El autor no responde por daños, pérdida de datos o resultados derivados de su uso.</p>
+          <h2>7. Ley aplicable</h2>
+          <p>Estos términos se rigen por las leyes de la República del Ecuador.</p>
+        </article>
+
+        <article class="legal" data-doc="cookies">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Política de cookies</h1>
+          <p class="lead">No usamos cookies de rastreo ni publicidad. Usamos almacenamiento local, que funciona como una cookie, y lo controlas tú.</p>
+          <div class="ck-table" role="table" aria-label="Tipos de almacenamiento">
+            <div role="row" class="ck-row head"><span role="columnheader">Tipo</span><span role="columnheader">Para qué</span><span role="columnheader">Duración</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Necesaria</b><small>pr-sim-consent</small></span><span role="cell">Recordar lo que elegiste en este aviso.</span><span role="cell">Hasta que la borres</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Funcional</b><small>pr-sim-v1, pr-sim-a11y, pr-sim-plegados</small></span><span role="cell">Guardar progreso, notas, ajustes de accesibilidad y semestres plegados.</span><span role="cell">Hasta que la borres (si la rechazas, solo la sesión)</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Terceros</b><small>Google Fonts</small></span><span role="cell">Descargar las tipografías Inter y Atkinson Hyperlegible.</span><span role="cell">Según Google</span></div>
+            <div role="row" class="ck-row"><span role="cell"><b>Analítica / publicidad</b></span><span role="cell">No se usan.</span><span role="cell">—</span></div>
+          </div>
+          <h2>Cómo cambiar tu elección</h2>
+          <p>Pulsa «Preferencias de cookies» en el pie de página o en el panel de accesibilidad. Si retiras el permiso funcional, tu progreso guardado se borra de este dispositivo y solo se mantiene mientras la pestaña siga abierta.</p>
+          <p><button class="btn primary" type="button" data-ck-open>Abrir preferencias de cookies</button></p>
+        </article>
+
+        <article class="legal" data-doc="seguridad">
+          <p class="kicker">Vigente desde el 5 de diciembre de 2026</p>
+          <h1>Seguridad</h1>
+          <p class="lead">Diseñado para no tener nada que robar: sin cuentas, sin contraseñas y sin base de datos de usuarios.</p>
+          <h2>Medidas aplicadas</h2>
+          <ul>
+            <li><b>Conexión cifrada (HTTPS)</b> en la versión web.</li>
+            <li><b>Política de seguridad de contenido (CSP)</b>: el sitio solo ejecuta su propio código y bloquea scripts externos.</li>
+            <li><b>Sin datos personales en servidores</b>: todo tu avance vive en tu dispositivo.</li>
+            <li><b>Contenido tratado como texto</b>: preguntas y respuestas se muestran como texto plano, lo que evita inyección de código.</li>
+            <li><b>App firmada digitalmente</b>: el APK oficial está firmado por el autor; solo instala el que se publica en el repositorio oficial.</li>
+            <li><b>App Android protegida</b>: la app no puede leer tus archivos, fotos, contactos ni ubicación; solo abre su propio contenido por HTTPS, bloquea enlaces peligrosos, usa Google Safe Browsing y no confía en certificados instalados por terceros.</li>
+            <li><b>Actualizaciones verificadas</b>: el contenido nuevo solo se descarga del sitio oficial por HTTPS, sin redirecciones, con límite de tamaño y guardado de forma segura.</li>
+            <li><b>Protección contra suplantación</b>: el sitio oficial no se deja cargar dentro de otras páginas (clickjacking) y no envía información de origen a otros sitios.</li>
+            <li><b>Reportes seguros</b>: lo que envías se limpia antes de guardarse, hay límites de envíos y filtros contra bots.</li>
+            <li><b>Revisión continua</b>: el código se analiza automáticamente (análisis estático y de dependencias) en cada cambio, y los errores técnicos se registran de forma anónima para corregirlos rápido.</li>
+          </ul>
+          <h2>Recomendaciones</h2>
+          <ul>
+            <li>Nadie te pedirá contraseñas, datos bancarios ni pagos. Si alguien lo hace en nombre de este simulador, es un fraude.</li>
+            <li>No instales copias del APK compartidas por desconocidos ni versiones «premium»: no existen.</li>
+            <li>Mantén tu navegador y tu Android actualizados.</li>
+          </ul>
+          <h2>Reportar una vulnerabilidad</h2>
+          <p>Si encuentras un problema de seguridad, repórtalo en privado desde «Enviar sugerencia» (elige «Algo no funciona») o en <a href="https://form.jotform.com/263381317158055" rel="noopener noreferrer" target="_blank">el formulario de reportes</a>. No publiques los detalles en sitios públicos hasta que se corrija. Política completa: <a href="https://github.com/Pedroroca2022/simuladores/blob/main/SECURITY.md" rel="noopener noreferrer" target="_blank">SECURITY.md</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 </main>
-<script src="mantenimiento.js"></script>
+
+<footer class="foot" id="foot">
+  <div class="wrap foot-in">
+    <nav class="foot-nav" aria-label="Información legal">
+      <a href="#privacidad">Privacidad</a>
+      <a href="#terminos">Términos de uso</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#seguridad">Seguridad</a>
+      <button type="button" class="linkbtn" data-ck-open>Preferencias de cookies</button>
+      <button type="button" class="linkbtn sug-link" data-sug-open><svg class="ic"><use href="#i-chat"/></svg>Enviar sugerencia</button>
+    </nav>
+    <small>Software libre y gratuito · Prohibida su venta · CC BY-NC-SA 4.0 · No es un sitio oficial de la UNEMI</small>
+  </div>
+</footer>
+
+<!-- Aviso de cookies -->
+<section class="ck-bar" id="ckBar" role="region" aria-labelledby="ckBarT" hidden>
+  <span class="ck-ic" aria-hidden="true"><svg class="ic"><use href="#i-cookie"/></svg></span>
+  <div class="ck-txt">
+    <b id="ckBarT">Tu privacidad, tu decisión</b>
+    <p>Usamos almacenamiento local para guardar tu progreso y tus ajustes, y Google Fonts para la tipografía. Sin publicidad ni rastreo. Lee la <a href="#cookies">política de cookies</a> y la de <a href="#privacidad">privacidad</a>.</p>
+  </div>
+  <div class="ck-btns">
+    <button class="btn ghost" type="button" data-ck-open>Configurar</button>
+    <button class="btn ghost" type="button" id="ckNo">Rechazar</button>
+    <button class="btn primary" type="button" id="ckYes">Aceptar todo</button>
+  </div>
+</section>
+
+<dialog class="sheet" id="ckDlg" aria-labelledby="ckDlgT">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="ckDlgT">Preferencias de cookies</h2><button class="icon-btn sm" type="button" id="ckClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p class="note">Elige qué permites. Puedes cambiarlo cuando quieras desde el pie de página.</p>
+    <div class="ck-list">
+      <div class="ck-item">
+        <div><b>Necesarias</b><p>Recuerdan tu elección sobre cookies y hacen funcionar el simulador mientras lo usas. No se pueden desactivar.</p></div>
+        <span class="ck-always">Siempre activas</span>
+      </div>
+      <label class="ck-item">
+        <div><b>Funcionales</b><p>Guardan en este dispositivo tu progreso, tus notas, los semestres plegados y los ajustes de accesibilidad. Si las rechazas, se borran al cerrar la pestaña.</p></div>
+        <span class="tg"><input type="checkbox" id="ckFun" role="switch" aria-label="Cookies funcionales"></span>
+      </label>
+      <label class="ck-item">
+        <div><b>Servicios de terceros</b><p>Cargan las tipografías desde Google Fonts, lo que envía tu dirección IP a Google. Si las rechazas, se usa la fuente de tu dispositivo.</p></div>
+        <span class="tg"><input type="checkbox" id="ckTer" role="switch" aria-label="Servicios de terceros"></span>
+      </label>
+      <div class="ck-item off" id="ckAnaNo">
+        <div><b>Analítica y publicidad</b><p>Este sitio no las usa.</p></div>
+        <span class="ck-always">No se usan</span>
+      </div>
+      <label class="ck-item" id="ckAnaRow" hidden>
+        <div><b>Estadísticas de uso</b><p>Google Analytics 4 cuenta visitas de forma agregada (páginas vistas y materias más usadas) para mejorar el simulador. Envía tu dirección IP a Google. Nunca hay publicidad. Desactivadas salvo que las aceptes.</p></div>
+        <span class="tg"><input type="checkbox" id="ckAna" role="switch" aria-label="Estadísticas de uso"></span>
+      </label>
+    </div>
+    <div class="row-btns">
+      <button class="btn ghost" type="button" id="ckDlgNo">Rechazar todo</button>
+      <button class="btn primary" type="button" id="ckSave">Guardar preferencias</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- Accesibilidad -->
+<dialog class="sheet" id="a11y" aria-labelledby="a11yT">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2 id="a11yT">Apariencia y accesibilidad</h2><button class="icon-btn sm" type="button" id="a11yClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <fieldset class="seg" id="tema">
+      <legend>Tema</legend>
+      <label><input type="radio" name="tema" value="light"><span><svg class="ic"><use href="#i-sun"/></svg>Claro</span></label>
+      <label><input type="radio" name="tema" value="dark"><span><svg class="ic"><use href="#i-moon"/></svg>Oscuro</span></label>
+      <label><input type="radio" name="tema" value="auto"><span><svg class="ic"><use href="#i-monitor"/></svg>Sistema</span></label>
+    </fieldset>
+    <label class="rng"><span><svg class="ic"><use href="#i-sun"/></svg>Brillo de la pantalla <output id="brilloV">100 %</output></span>
+      <input type="range" id="brillo" min="55" max="100" step="5" value="100"></label>
+    <label class="rng"><span><svg class="ic"><use href="#i-warm"/></svg>Luz cálida (descanso visual) <output id="calidoV">0 %</output></span>
+      <input type="range" id="calido" min="0" max="60" step="10" value="0"></label>
+    <label class="rng"><span><svg class="ic"><use href="#i-text"/></svg>Tamaño de letra <output id="letraV">100 %</output></span>
+      <input type="range" id="letra" min="90" max="140" step="10" value="100"></label>
+    <div class="tg-list">
+      <label class="tg"><span><svg class="ic"><use href="#i-contrast"/></svg>Alto contraste</span><input type="checkbox" id="contraste" role="switch"></label>
+      <label class="tg"><span><svg class="ic"><use href="#i-book"/></svg>Fuente de lectura fácil</span><input type="checkbox" id="legible" role="switch"></label>
+      <label class="tg"><span><svg class="ic"><use href="#i-motion"/></svg>Reducir animaciones</span><input type="checkbox" id="quieto" role="switch"></label>
+    </div>
+    <button class="btn ghost wide" type="button" data-ck-open><svg class="ic"><use href="#i-cookie"/></svg>Preferencias de cookies</button>
+    <button class="btn ghost wide" type="button" id="a11yReset"><svg class="ic"><use href="#i-refresh"/></svg>Restablecer</button>
+  </div>
+</dialog>
+
+
+<!-- Confirmación -->
+<dialog class="sheet" id="confirm" aria-labelledby="cfT">
+  <div class="sheet-in">
+    <h2 id="cfT">¿Salir?</h2>
+    <p class="note" id="cfMsg"></p>
+    <div class="row-btns">
+      <button class="btn ghost" type="button" id="cfNo">Cancelar</button>
+      <button class="btn primary" type="button" id="cfYes">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+
+<section id="printDoc" class="print-doc" aria-hidden="true"></section>
+<aside class="upd" id="upd" role="status" aria-live="polite" hidden>
+  <span class="upd-ic" aria-hidden="true"><svg class="ic"><use href="#i-download"/></svg></span>
+  <div class="upd-txt"><b id="updT">Descargando nueva actualización</b><span id="updM"></span><i class="upd-bar"><i id="updBar"></i></i></div>
+  <button class="btn primary" type="button" id="updGo" hidden>Descargar</button>
+  <button class="icon-btn sm" type="button" id="updX" aria-label="Cerrar" title="Cerrar" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+</aside>
+<dialog class="sheet" id="repDlg" aria-labelledby="repT">
+  <form class="sheet-in" id="repForm">
+      <input class="hp" type="text" id="repWeb" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="sheet-head"><h2 id="repT">Reportar pregunta</h2><button class="icon-btn sm" type="button" id="repClose" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p class="rep-q" id="repQ"></p>
+    <fieldset class="rep-mot" id="repMot"><legend id="repMotL">¿Qué está mal?</legend></fieldset>
+    <label class="rep-fld"><span id="repComL">Detalle (opcional): ¿cuál debería ser la respuesta correcta?</span>
+      <textarea id="repCom" rows="3" maxlength="800"></textarea></label>
+    <label class="rep-fld" id="repConW"><span>Correo o nombre (opcional, solo si quieres respuesta)</span>
+      <input id="repCon" type="text" maxlength="120" autocomplete="off"></label>
+    <p class="msg" id="repMsg" role="alert"></p>
+    <div class="row-btns">
+      <button class="btn ghost" type="button" id="repCancel">Cancelar</button>
+      <button class="btn primary" type="submit" id="repSend">Enviar</button>
+    </div>
+    <p class="note tiny">Se envía de forma anónima al autor para corregir el banco. Ver <a href="#privacidad">privacidad</a>.</p>
+  </form>
+</dialog>
+<aside class="enc" id="enc" role="dialog" aria-labelledby="encT" hidden>
+  <button type="button" class="enc-x" id="encX" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+  <p class="enc-t" id="encT">¿Cómo va tu experiencia con el simulador?</p>
+  <div class="enc-caras" id="encCaras"><button type="button" class="enc-cara" data-v="1" aria-label="Muy mala" title="Muy mala"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f87171"/><g fill="#1f2937"><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></g><path d="M8 17c2.2-2.6 5.8-2.6 8 0" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/></svg><span>Muy mala</span></button><button type="button" class="enc-cara" data-v="2" aria-label="Mala" title="Mala"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fb923c"/><g fill="#1f2937"><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></g><path d="M8.5 16.2c2-1.3 5-1.3 7 0" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/></svg><span>Mala</span></button><button type="button" class="enc-cara" data-v="3" aria-label="Regular" title="Regular"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#facc15"/><g fill="#1f2937"><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></g><path d="M8.5 15.5h7" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/></svg><span>Regular</span></button><button type="button" class="enc-cara" data-v="4" aria-label="Buena" title="Buena"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#a3e635"/><g fill="#1f2937"><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></g><path d="M8.5 14.8c2 1.4 5 1.4 7 0" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/></svg><span>Buena</span></button><button type="button" class="enc-cara" data-v="5" aria-label="Excelente" title="Excelente"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#34d399"/><g fill="#1f2937"><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/></g><path d="M7.8 14c2.3 3.2 6.1 3.2 8.4 0" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/></svg><span>Excelente</span></button></div>
+  <div class="enc-mas" id="encMas" hidden>
+    <textarea id="encCom" rows="2" maxlength="600" placeholder="¿Qué mejorarías? (opcional)"></textarea>
+    <button type="button" class="btn primary sm" id="encEnviar">Enviar</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="dim" id="dim" aria-hidden="true"></div>
+<div class="warm" id="warm" aria-hidden="true"></div>
+<script src="app.js"></script>
 </body>
 </html>

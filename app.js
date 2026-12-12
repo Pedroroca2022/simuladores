@@ -7,8 +7,10 @@ const IMG_RE = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 const SVGNS = 'http://www.w3.org/2000/svg';
 const $ = s => document.querySelector(s);
 /* ---------- seguridad: no permitir que el sitio oficial se cargue dentro de otra página (clickjacking) ---------- */
-if (location.hostname.endsWith('github.io') && window.top !== window.self) {
-  try { window.top.location.replace(location.href); } catch { document.documentElement.hidden = true; }
+if (window.top !== window.self && location.hostname !== 'appassets.androidplatform.net' && !location.hostname.endsWith('claudeusercontent.com')) {
+  // primero se oculta (Chrome bloquea la redirección sin avisar), luego se intenta abrir el sitio fuera del marco
+  document.documentElement.hidden = true; document.documentElement.inert = true;
+  try { window.top.location.replace(location.href); } catch {}
 }
 /* ---------- Trusted Types: bloquea la inyección de código en el DOM (defensa contra XSS) ---------- */
 const TT = (() => {
@@ -45,7 +47,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.4';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.5';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -748,6 +750,8 @@ $('#repForm').addEventListener('submit', async e => {
   const hoyK = new Date().toDateString(); const cnt = readJ(localStorage, 'pr-sim-envios', {});
   if (cnt.d !== hoyK) { cnt.d = hoyK; cnt.n = 0; }
   if (cnt.n >= 25) { $('#repMsg').textContent = 'Llegaste al límite de envíos de hoy. ¡Gracias por ayudar!'; return; }
+  const ult = Number(cnt.u) || 0, faltan = Math.ceil((ult + 20000 - Date.now()) / 1000);
+  if (faltan > 0 && faltan <= 20) { $('#repMsg').textContent = `Espera ${faltan} s antes de enviar otro mensaje.`; return; }
   const clave = REP.sug ? '' : `pr-sim-rep-${REP.ctx.qid}`;
   try { if (clave && sessionStorage.getItem(clave)) { $('#repMsg').textContent = 'Ya reportaste esta pregunta. ¡Gracias!'; return; } } catch {}
   const datos = REP.sug
@@ -756,7 +760,7 @@ $('#repForm').addEventListener('submit', async e => {
   $('#repSend').disabled = true; $('#repSend').textContent = 'Enviando…';
   try { await enviarJF(datos); toast(REP.sug ? '¡Gracias! Recibimos tu sugerencia.' : '¡Gracias! Revisaremos esta pregunta.'); }
   catch { const c = readJ(localStorage, COLA, []); (Array.isArray(c) ? c : []).push(datos); writeJ(localStorage, COLA, (Array.isArray(c) ? c : [datos]).slice(-30)); toast('Sin conexión: se enviará automáticamente cuando vuelva el internet.'); }
-  cnt.n++; writeJ(localStorage, 'pr-sim-envios', cnt);
+  cnt.n++; cnt.u = Date.now(); writeJ(localStorage, 'pr-sim-envios', cnt);
   try { if (clave) sessionStorage.setItem(clave, '1'); } catch {}
   $('#repSend').textContent = 'Enviar'; $('#repDlg').close();
 });
@@ -896,8 +900,10 @@ async function buscarActualizacion() {
   let v;
   try { const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return; v = await r.json(); } catch { return; }
   if (!v || typeof v !== 'object') return;
-  if (APP && v.apk && Number(v.apk.code) > APP_CODE && APP_CODE > 0 && typeof v.apk.url === 'string' && /^[\w./-]+\.apk$/.test(v.apk.url)) {
-    const url = new URL(v.apk.url, 'https://pedroroca2022.github.io/simuladores/').href;
+  if (APP && v.apk && Number(v.apk.code) > APP_CODE && APP_CODE > 0 && typeof v.apk.url === 'string' && /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_.-]+)*\.apk$/.test(v.apk.url) && !v.apk.url.includes('..')) {
+    const BASE_APK = 'https://pedroroca2022.github.io/simuladores/';
+    const url = new URL(v.apk.url, BASE_APK).href;
+    if (!url.startsWith(BASE_APK)) return;   // la descarga solo puede venir del propio sitio
     avisoApk('apk' + v.apk.code, `Nueva versión de la app (${str(v.apk.version, 12)})`, 'Descárgala e instálala encima: conservas tu progreso.', url);
     return;
   }
@@ -966,7 +972,14 @@ function contarUnaVez(clave) {   // una vez por sesión (no por recarga); si ya 
   return contar(clave, ya).then(v => { if (v != null && !ya) { try { sessionStorage.setItem('pr-sim-ct-' + clave, '1'); } catch {} } return v; });
 }
 const VIS_CACHE = 'pr-sim-vis';
-function visitasGuardadas() { try { const o = JSON.parse(sessionStorage.getItem(VIS_CACHE) || localStorage.getItem(VIS_CACHE) || 'null'); return o && Number.isFinite(o.t) ? o : null; } catch { return null; } }
+function visitasGuardadas() {
+  const ent = x => Number.isSafeInteger(x) && x >= 0 && x <= 1e9;
+  try {
+    const o = JSON.parse(sessionStorage.getItem(VIS_CACHE) || localStorage.getItem(VIS_CACHE) || 'null');
+    if (!o || typeof o !== 'object' || !ent(o.t)) return null;
+    return { t: o.t, h: ent(o.h) ? o.h : null, d: typeof o.d === 'string' && /^d-\d{4}-\d{2}-\d{2}$/.test(o.d) ? o.d : '' };
+  } catch { return null; }
+}
 async function contarVisita() {
   const d = new Date(), dia = `d-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const g = visitasGuardadas();

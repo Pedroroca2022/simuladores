@@ -45,7 +45,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.3';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.4';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -817,6 +817,11 @@ function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress
 cargarFuentes(!!CONSENT?.terceros);
 cargarAnalitica(!!CONSENT?.analitica);
 $('#ckBar').hidden = !!CONSENT;
+(() => {   /* el aviso de cookies no debe tapar el pie (contador y autor) */
+  const bar = $('#ckBar'), foot = $('#foot'); if (!bar || !foot || !('ResizeObserver' in window)) return;
+  const ajustar = () => { foot.style.paddingBottom = bar.hidden ? '' : `calc(${Math.ceil(bar.getBoundingClientRect().height) + 24}px + env(safe-area-inset-bottom))`; };
+  new ResizeObserver(ajustar).observe(bar); new MutationObserver(ajustar).observe(bar, { attributes: true, attributeFilter: ['hidden'] }); ajustar();
+})();
 
 /* ---------- aviso de actualización ---------- */
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
@@ -926,7 +931,7 @@ async function init() {
   route();
   setTimeout(buscarActualizacion, 1500);
   setTimeout(vaciarCola, 4000);
-  setTimeout(contarVisita, 2500);
+  setTimeout(contarVisita, 600);
 }
 /* ---------- contador anónimo de visitas (sin cookies ni datos personales) ----------
    Usa Abacus (abacus.jasoncameron.dev): solo suma +1 a contadores con nombre fijo.
@@ -935,40 +940,62 @@ const CT_NS = 'simuladores-ti-unemi';
 const CT_URL = 'https://abacus.jasoncameron.dev/hit/';
 const CT_OK = () => !(navigator.globalPrivacyControl || navigator.doNotTrack === '1') && !/^(localhost|127\.)/.test(location.hostname) && !location.hostname.endsWith('claudeusercontent.com');
 /* suma +1 (hit) o solo lee (get); devuelve el valor o null, nunca lanza error */
-async function contar(clave, soloLeer = false) {
-  try {
-    if (!CT_OK() || !/^[A-Za-z0-9_.-]{3,64}$/.test(clave)) return null;
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000);
-    const r = await fetch((soloLeer ? CT_URL.replace('/hit/', '/get/') : CT_URL) + CT_NS + '/' + clave, { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal });
-    clearTimeout(t);
-    if (!r.ok) return null;
-    const v = Number((await r.json()).value);
-    return Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e9) : null;
-  } catch { return null; }
+async function contar(clave, soloLeer = false, intentos = 3) {
+  if (!/^[A-Za-z0-9_.-]{3,64}$/.test(clave) || /^(localhost|127\.)/.test(location.hostname) || location.hostname.endsWith('claudeusercontent.com')) return null;
+  if (!CT_OK()) soloLeer = true;   // con "No rastrear" no se suma, solo se lee el total
+  for (let i = 0; i < intentos; i++) {
+    try {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 7000);
+      const r = await fetch((soloLeer ? CT_URL.replace('/hit/', '/get/') : CT_URL) + CT_NS + '/' + clave, { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal });
+      clearTimeout(t);
+      if (r.ok) {
+        const v = Number((await r.json()).value);
+        return Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e9) : null;
+      }
+      if (r.status === 404) return 0;
+      let espera = 1200 * (i + 1);
+      if (r.status === 429) { const m = /(\d+)\s*ms/.exec(await r.text().catch(() => '')); if (m) espera = Math.min(8000, Number(m[1]) + 250); }
+      await new Promise(ok => setTimeout(ok, espera));
+    } catch { await new Promise(ok => setTimeout(ok, 1500 * (i + 1))); }
+  }
+  return null;
 }
 function contarUnaVez(clave) {   // una vez por sesión (no por recarga); si ya contó, solo lee
   let ya = false;
-  try { const k = 'pr-sim-ct-' + clave; ya = !!sessionStorage.getItem(k); if (!ya) sessionStorage.setItem(k, '1'); } catch {}
-  return contar(clave, ya);
+  try { ya = !!sessionStorage.getItem('pr-sim-ct-' + clave); } catch {}
+  return contar(clave, ya).then(v => { if (v != null && !ya) { try { sessionStorage.setItem('pr-sim-ct-' + clave, '1'); } catch {} } return v; });
 }
+const VIS_CACHE = 'pr-sim-vis';
+function visitasGuardadas() { try { const o = JSON.parse(sessionStorage.getItem(VIS_CACHE) || localStorage.getItem(VIS_CACHE) || 'null'); return o && Number.isFinite(o.t) ? o : null; } catch { return null; } }
 async function contarVisita() {
   const d = new Date(), dia = `d-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const g = visitasGuardadas();
+  mostrarVisitas(g ? g.t : null, g && g.d === dia ? g.h : null, true);    // se ve de inmediato con el último dato conocido
   const total = await contarUnaVez('visitas');
   const hoy = await contarUnaVez(dia);
-  contarUnaVez(APP ? 'p-android' : matchMedia('(display-mode: standalone)').matches ? 'p-escritorio' : (matchMedia('(pointer:coarse)').matches ? 'p-web-movil' : 'p-web-pc'));
-  mostrarVisitas(total, hoy);
+  setTimeout(() => contarUnaVez(APP ? 'p-android' : matchMedia('(display-mode: standalone)').matches ? 'p-escritorio' : (matchMedia('(pointer:coarse)').matches ? 'p-web-movil' : 'p-web-pc')), 700);
+  if (total != null) {
+    const o = JSON.stringify({ t: total, h: hoy, d: dia });
+    try { sessionStorage.setItem(VIS_CACHE, o); } catch {}
+    try { localStorage.setItem(VIS_CACHE, o); } catch {}
+  }
+  mostrarVisitas(total ?? (g ? g.t : null), hoy ?? (g && g.d === dia ? g.h : null));
+  if (total == null && !contarVisita.reintento) { contarVisita.reintento = true; setTimeout(contarVisita, 30000); }   // reintenta una vez más tarde
 }
-/* contador de visitas visible en el pie de página, con animación */
-function mostrarVisitas(total, hoy) {
-  const caja = $('#visitas'); if (!caja || total == null) return;
-  const animar = (nodo, fin) => {
-    const ini = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200;
-    const paso = t => { const p = dur ? Math.min(1, (t - ini) / dur) : 1; nodo.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))).toLocaleString('es-EC'); if (p < 1) requestAnimationFrame(paso); };
+/* contador de visitas visible en el pie de página, con animación; nunca se oculta */
+const visActual = { t: 0, h: 0 };
+function mostrarVisitas(total, hoy, previo = false) {
+  const caja = $('#visitas'); if (!caja) return;
+  caja.hidden = false; caja.classList.add('in');
+  const n = $('#visitasN');
+  const animar = (nodo, desde, fin) => {
+    const ini = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches || desde === fin ? 0 : 1200;
+    const paso = t => { const p = dur ? Math.min(1, (t - ini) / dur) : 1; nodo.textContent = Math.round(desde + (fin - desde) * (1 - Math.pow(1 - p, 3))).toLocaleString('es-EC'); if (p < 1) requestAnimationFrame(paso); };
     requestAnimationFrame(paso);
   };
-  caja.hidden = false; caja.classList.add('in');
-  animar($('#visitasN'), total);
-  if (hoy != null) { $('#visitasHoyW').hidden = false; animar($('#visitasHoy'), hoy); }
+  if (total == null) { if (!previo && n.textContent === '…') n.textContent = '—'; return; }
+  animar(n, visActual.t, total); visActual.t = total;
+  if (hoy != null) { $('#visitasHoyW').hidden = false; animar($('#visitasHoy'), visActual.h, hoy); visActual.h = hoy; }
 }
 
 /* ---------- aviso de exámenes (se oculta solo después del 12 de diciembre) ---------- */

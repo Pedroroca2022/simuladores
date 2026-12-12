@@ -560,3 +560,18 @@ html.app .malla-wrap{min-height:calc(100dvh - 160px)}
 :root[data-tema=dark] .ae-tx b,:root[data-tema=dark] .ae-x{color:#fcd34d}
 @media (prefers-color-scheme:dark){:root[data-tema=auto] .aviso-examen{background:linear-gradient(90deg,#3b2410,#3a2a0c);border-color:#b45309;color:#fde68a}:root[data-tema=auto] .ae-tx b,:root[data-tema=auto] .ae-x{color:#fcd34d}}
 @media (max-width:600px){.aviso-examen{align-items:flex-start;padding:12px}.ae-ic{width:36px;height:36px}.ae-tx{font-size:.92rem}}
+
+/* pie: contador de visitas y autor */
+.foot-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-top:.75rem;padding-top:.75rem;border-top:1px dashed var(--line)}
+.visitas{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .85rem .42rem .7rem;border-radius:999px;background:var(--surf2);border:1px solid var(--line);font-size:.84rem;color:var(--mut);font-variant-numeric:tabular-nums;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+.visitas.in{opacity:1;transform:none}
+.visitas .ic{width:1.05em;height:1.05em;color:var(--pri)}
+.visitas b{color:var(--ink);font-weight:800}
+.v-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;position:relative;flex:none}
+.v-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #22c55e;animation:vlatido 2s ease-out infinite}
+@keyframes vlatido{from{transform:scale(.5);opacity:1}to{transform:scale(1.9);opacity:0}}
+.autor{font-size:.84rem;color:var(--mut)}
+.autor b{color:var(--ink);font-weight:700}
+@media (max-width:600px){.foot-meta{justify-content:center;text-align:center}}
+@media (prefers-reduced-motion:reduce){.v-dot::after{animation:none}.visitas{transition:none}}
+.btn.peligro{background:#dc2626;border-color:#dc2626;color:#fff}.btn.peligro:hover{background:#b91c1c;border-color:#b91c1c}

@@ -45,7 +45,7 @@ const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const nrm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const DIAS_NUEVO = 21;
 const APP = /SimuladoresTIApp/.test(navigator.userAgent); // dentro del APK de Android
-const WEB_VERSION = '1.9.1';            // súbela junto con version.json en cada publicación
+const WEB_VERSION = '1.9.2';            // súbela junto con version.json en cada publicación
 const APP_CODE = (() => { const m = navigator.userAgent.match(/SimuladoresTIApp\/[0-9.]{1,20} \(([0-9]{1,9})\)/); return m && m[1] ? Number(m[1]) : 0; })();
 if (APP) document.documentElement.classList.add('app');
 const reciente = s => s.x > 0 && s.act && (Date.now() - Date.parse(s.act + 'T12:00:00')) / 864e5 <= DIAS_NUEVO;
@@ -206,6 +206,7 @@ pintarFs();
 function preguntar(titulo, mensaje, si = 'Confirmar') {
   const d = $('#confirm');
   $('#cfT').textContent = titulo; $('#cfMsg').textContent = mensaje; $('#cfYes').textContent = si;
+  $('#cfYes').classList.toggle('peligro', /borrar|eliminar/i.test(si));
   return new Promise(res => {
     const fin = v => { $('#cfYes').onclick = $('#cfNo').onclick = null; d.onclose = null; if (d.open) d.close(); res(v); };
     $('#cfYes').onclick = () => fin(true); $('#cfNo').onclick = () => fin(false); d.onclose = () => fin(false);
@@ -782,10 +783,12 @@ function renderProgress() {
   }
   box.append(wrap);
 }
-let resetArm = false;
-$('#resetProg').addEventListener('click', () => {
-  if (!resetArm) { resetArm = true; $('#resetNote').hidden = false; return; }
-  store.set({}); resetArm = false; $('#resetNote').hidden = true; renderProgress(); renderGrid();
+$('#resetProg').addEventListener('click', async () => {
+  const n = Object.keys(store.get() || {}).length;
+  if (!n) { toast('No hay progreso guardado para borrar.'); return; }
+  if (!await preguntar('¿Borrar todo tu progreso?', `Se eliminarán tus notas, intentos y preguntas falladas de ${n} materia${n === 1 ? '' : 's'}. Esta acción no se puede deshacer.`, 'Sí, borrar todo')) return;
+  store.set({}); renderProgress(); renderGrid();
+  toast('Tu progreso se borró correctamente.');
 });
 
 /* ---------- aviso y panel de cookies ---------- */
@@ -800,9 +803,15 @@ function abrirCookies() {
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-ck-open]')) { e.preventDefault(); abrirCookies(); } });
 $('#ckYes').addEventListener('click', () => { guardarConsent(true, true, true); refrescarTodo(); });
-$('#ckNo').addEventListener('click', () => { guardarConsent(false, false); refrescarTodo(); });
-$('#ckDlgNo').addEventListener('click', () => { guardarConsent(false, false); ckDlg.close(); refrescarTodo(); });
-$('#ckSave').addEventListener('click', () => { guardarConsent($('#ckFun').checked, $('#ckTer').checked, $('#ckAna').checked); ckDlg.close(); refrescarTodo(); });
+/* si rechazar las cookies funcionales borrará el progreso guardado, se confirma antes */
+async function confirmarSinGuardar() {
+  const habia = CONSENT?.funcional && Object.keys(store.get() || {}).length;
+  if (!habia) return true;
+  return preguntar('¿Dejar de guardar tu progreso?', 'Sin las cookies funcionales tu progreso guardado se borrará de este dispositivo al cerrar el navegador.', 'Sí, continuar');
+}
+$('#ckNo').addEventListener('click', async () => { if (!await confirmarSinGuardar()) return; guardarConsent(false, false); refrescarTodo(); toast('Preferencias guardadas.'); });
+$('#ckDlgNo').addEventListener('click', async () => { if (!await confirmarSinGuardar()) return; guardarConsent(false, false); ckDlg.close(); refrescarTodo(); toast('Preferencias guardadas.'); });
+$('#ckSave').addEventListener('click', async () => { if (!$('#ckFun').checked && !await confirmarSinGuardar()) return; guardarConsent($('#ckFun').checked, $('#ckTer').checked, $('#ckAna').checked); ckDlg.close(); refrescarTodo(); toast('Preferencias guardadas.'); });
 $('#ckClose').addEventListener('click', () => ckDlg.close());
 function refrescarTodo() { if (INDEX.length) { renderGrid(); if (!views.progress.hidden) renderProgress(); } }
 cargarFuentes(!!CONSENT?.terceros);
@@ -925,21 +934,41 @@ async function init() {
 const CT_NS = 'simuladores-ti-unemi';
 const CT_URL = 'https://abacus.jasoncameron.dev/hit/';
 const CT_OK = () => !(navigator.globalPrivacyControl || navigator.doNotTrack === '1') && !/^(localhost|127\.)/.test(location.hostname) && !location.hostname.endsWith('claudeusercontent.com');
-function contar(clave) {
+/* suma +1 (hit) o solo lee (get); devuelve el valor o null, nunca lanza error */
+async function contar(clave, soloLeer = false) {
   try {
-    if (!CT_OK() || !/^[A-Za-z0-9_.-]{3,64}$/.test(clave)) return;
-    const c = new AbortController(); setTimeout(() => c.abort(), 6000);
-    fetch(CT_URL + CT_NS + '/' + clave, { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal }).catch(() => {});
-  } catch {}
+    if (!CT_OK() || !/^[A-Za-z0-9_.-]{3,64}$/.test(clave)) return null;
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000);
+    const r = await fetch((soloLeer ? CT_URL.replace('/hit/', '/get/') : CT_URL) + CT_NS + '/' + clave, { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const v = Number((await r.json()).value);
+    return Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e9) : null;
+  } catch { return null; }
 }
-function contarUnaVez(clave) {   // una vez por sesión (no por recarga)
-  try { const k = 'pr-sim-ct-' + clave; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch {}
-  contar(clave);
+function contarUnaVez(clave) {   // una vez por sesión (no por recarga); si ya contó, solo lee
+  let ya = false;
+  try { const k = 'pr-sim-ct-' + clave; ya = !!sessionStorage.getItem(k); if (!ya) sessionStorage.setItem(k, '1'); } catch {}
+  return contar(clave, ya);
 }
-function contarVisita() {
+async function contarVisita() {
   const d = new Date(), dia = `d-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  contarUnaVez('visitas'); contarUnaVez(dia);
+  const total = await contarUnaVez('visitas');
+  const hoy = await contarUnaVez(dia);
   contarUnaVez(APP ? 'p-android' : matchMedia('(display-mode: standalone)').matches ? 'p-escritorio' : (matchMedia('(pointer:coarse)').matches ? 'p-web-movil' : 'p-web-pc'));
+  mostrarVisitas(total, hoy);
+}
+/* contador de visitas visible en el pie de página, con animación */
+function mostrarVisitas(total, hoy) {
+  const caja = $('#visitas'); if (!caja || total == null) return;
+  const animar = (nodo, fin) => {
+    const ini = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200;
+    const paso = t => { const p = dur ? Math.min(1, (t - ini) / dur) : 1; nodo.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))).toLocaleString('es-EC'); if (p < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  caja.hidden = false; caja.classList.add('in');
+  animar($('#visitasN'), total);
+  if (hoy != null) { $('#visitasHoyW').hidden = false; animar($('#visitasHoy'), hoy); }
 }
 
 /* ---------- aviso de exámenes (se oculta solo después del 12 de diciembre) ---------- */

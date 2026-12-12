@@ -72,6 +72,7 @@
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
     <symbol id="i-max" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
     <symbol id="i-min" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
     <!-- materias -->
     <symbol id="s-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2.5h14V17M12 12v2.5"/></symbol>
@@ -214,7 +215,6 @@
         <p class="note" id="progNote">Resultados guardados en este navegador.</p>
         <div id="progList"></div>
         <button class="btn ghost" id="resetProg" type="button">Borrar mi progreso</button>
-        <p class="note" id="resetNote" hidden>Pulsa otra vez para confirmar.</p>
       </div>
     </div>
   </section>
@@ -342,6 +342,15 @@
       <button type="button" class="linkbtn sug-link" data-sug-open><svg class="ic"><use href="#i-chat"/></svg>Enviar sugerencia</button>
     </nav>
     <small>Software libre y gratuito · Prohibida su venta · CC BY-NC-SA 4.0 · No es un sitio oficial de la UNEMI</small>
+  </div>
+  <div class="wrap foot-meta">
+    <span class="visitas" id="visitas" role="status" aria-live="polite" hidden>
+      <span class="v-dot" aria-hidden="true"></span>
+      <svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>
+      <span><b id="visitasN">0</b> visitas</span>
+      <span class="v-hoy" id="visitasHoyW" hidden>· <b id="visitasHoy">0</b> hoy</span>
+    </span>
+    <span class="autor">Desarrollado por <b>Tnlgo. Pedro Roca Alvarez</b></span>
   </div>
 </footer>
 
